@@ -1,5 +1,106 @@
 ---
 ---
-<header>
-  <h1>Header</h1>
+<header class="header">
+  <nav aria-label="Navigation principale">
+    <a href="#accueil" aria-current="page">Accueil</a>
+    <a href="#parcours">Parcours</a>
+    <a href="#projets">Projets</a>
+    <a href="#contact">Contact</a>
+  </nav>
+
+  <button id="theme-toggle" class="theme-btn" type="button" aria-label="Passer en mode sombre">
+    <!-- Lune : visible en mode clair -->
+    <svg class="icon-moon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"
+      fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+    </svg>
+    <!-- Soleil : visible en mode sombre -->
+    <svg class="icon-sun" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"
+      fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+    </svg>
+  </button>
+
 </header>
+
+<script>
+  const button = document.getElementById("theme-toggle");
+  const root = document.documentElement;
+
+  // Met à jour le texte lu par les lecteurs d'écran
+  function updateLabel(theme: string) {
+    button?.setAttribute(
+      "aria-label",
+      theme === "dark" ? "Passer en mode clair" : "Passer en mode sombre"
+    );
+  }
+
+  updateLabel(root.dataset.theme ?? "light");
+
+  button?.addEventListener("click", () => {
+    const current = root.dataset.theme;
+    const next = current === "dark" ? "light" : "dark";
+    root.dataset.theme = next;
+    localStorage.setItem("theme", next);
+    updateLabel(next);
+  });
+</script>
+
+<style>
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    flex-wrap: wrap;               
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 0;
+  }
+
+  nav {
+    grid-column: 2;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 6px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+  }
+  nav a {
+    padding: 10px 18px;
+    border-radius: 999px;
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--muted);
+  }
+  nav a:hover,
+  nav a[aria-current="page"] {
+    color: var(--ink);
+    background: var(--soft);
+  }
+
+  .theme-btn {
+    margin-right: 16px;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    grid-column: 3;     /* colonne de droite */
+    justify-self: end;
+  }
+  .theme-btn:hover { border-color: var(--accent); }
+  .icon-sun { display: none; }
+  :global([data-theme="dark"]) .icon-sun { display: block; }
+  :global([data-theme="dark"]) .icon-moon { display: none; }
+
+</style>

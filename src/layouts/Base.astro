@@ -11,6 +11,11 @@ const { pageTitle = "Mon portfolio" } = Astro.props;
     <meta name="viewport" content="width=device-width" />
     <meta name="generator" content={Astro.generator} />
     <title>{pageTitle}</title>
+    <script is:inline>
+      const saved = localStorage.getItem("theme");
+      const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+      document.documentElement.dataset.theme = saved ?? (prefersDark ? "dark" : "light");
+    </script>
   </head>
   <body>
     <Header />

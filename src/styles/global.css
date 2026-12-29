@@ -1,5 +1,6 @@
 /* ===== Couleurs : mode clair ===== */
 :root {
+  color-scheme: light; /* barres de défilement et champs en clair */
   --bg: #FAFAFB;
   --surface: #FFFFFF;
   --ink: #2E3352;
@@ -16,10 +17,14 @@
   --radius-sm: 12px;
   --font-body: "Poppins", system-ui, sans-serif;
   --font-display: "Fraunces Variable", Georgia, serif;
+
+  /* Courbe "qui freine en arrivant" : utilisée par les rares transitions */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* ===== Couleurs : mode sombre ===== */
 [data-theme="dark"] {
+  color-scheme: dark;
   --bg: #171A28;
   --surface: #21253A;
   --ink: #EEF0F7;
@@ -44,55 +49,95 @@ body {
   background-size: 22px 22px;
   background-attachment: fixed; /* les points restent alignés avec ceux du header */
   line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
 }
 img { max-width: 100%; display: block; }
-h1, h2, h3, p { margin: 0; }
+h1, h2, h3, h4, p { margin: 0; }
+/* Les titres se coupent en lignes équilibrées, les paragraphes évitent
+   un mot tout seul sur la dernière ligne */
+h1, h2, h3, h4 { text-wrap: balance; }
+p { text-wrap: pretty; }
 button { font: inherit; cursor: pointer; }
-a { color: inherit; }
+a { color: inherit; text-underline-offset: 0.2em; }
+
+/* ===== Surfaces du navigateur ===== */
+/* Texte sélectionné à la souris : aux couleurs de l'accent */
+::selection { background: var(--accent); color: var(--on-accent); }
 
 /* ===== Classes utilitaires ===== */
 .container { max-width: 1160px; margin: 0 auto; padding: 24px; display: flex; flex-direction: column; gap: 32px; }
+/* La carte blanche n'est plus la règle : seules certaines sections l'utilisent */
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 56px 48px; }
-.eyebrow { font-size: 14px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--accent-text); }
 .section-title { font-size: 38px; font-weight: 700; letter-spacing: -.02em; line-height: 1.12; }
-.display { font-family: var(--font-display); font-weight: 900; color: var(--accent); }
+/* accent-text plutôt qu'accent : l'orange vif n'est pas assez contrasté sur fond clair */
+.display { font-family: var(--font-display); font-weight: 900; color: var(--accent-text); }
+
+/* Numéros éditoriaux (01, 02, 03) en Fraunces */
+.num {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-variant-numeric: lining-nums tabular-nums;
+  line-height: 1;
+  color: var(--accent-text);
+}
+
+/* Pilule : réservée aux tags de projets, nulle part ailleurs */
+.pill {
+  display: inline-flex; align-items: center;
+  padding: 4px 12px; border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-size: 13px; font-weight: 500;
+}
+
+/* Texte lu par les lecteurs d'écran mais invisible à l'écran */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 
 @media (max-width: 640px) {
+  .container { padding: 16px; }
   .card { padding: 32px 20px; }
   .section-title { font-size: 30px; }
 }
 
 /* ===== Accessibilité ===== */
-/* Contour visible quand on navigue au clavier (Tab) */
-:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+/* Contour visible quand on navigue au clavier (Tab).
+   accent-text : assez contrasté (≥ 3:1) sur le fond, dans les deux thèmes */
+:focus-visible { outline: 3px solid var(--accent-text); outline-offset: 3px; }
+main:focus { outline: none; }
 /* Les ancres ne passent pas sous le header collant */
-section[id] { scroll-margin-top: 96px; }
+section[id], footer[id] { scroll-margin-top: 110px; }
+
+/* Lien "Aller au contenu" : caché jusqu'au premier appui sur Tab */
+.skip-link {
+  position: absolute;
+  top: 12px;
+  left: 16px;
+  z-index: 20;
+  padding: 10px 16px;
+  border-radius: var(--radius-sm);
+  background: var(--ink);
+  color: var(--bg);
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+.skip-link:focus-visible { transform: none; }
 
 /* ===== Sections ===== */
-main { display: flex; flex-direction: column; gap: 32px; }
+/* Plus d'espace entre les sections : sans cartes, c'est le vide qui sépare */
+main { display: flex; flex-direction: column; gap: 104px; padding-top: 24px; }
 .section-head { display: flex; flex-direction: column; gap: 16px; }
 
-/* Petites pilules réutilisables */
-.pill {
-  display: inline-flex; align-items: center;
-  padding: 8px 14px; border-radius: 999px;
-  border: 1px solid var(--line);
-  font-size: 14px; font-weight: 500;
+@media (max-width: 640px) {
+  main { gap: 72px; padding-top: 8px; }
 }
-
-/* Boutons à onglets / filtres (Parcours, Logiciels) */
-.segmented {
-  display: flex; gap: 6px; padding: 6px;
-  border-radius: 14px; background: var(--bg); border: 1px solid var(--line);
-}
-.segmented button {
-  flex: 1; min-height: 44px; padding: 0 18px;
-  border: 0; border-radius: 10px; background: transparent;
-  color: var(--muted); font-weight: 600; font-size: 15px;
-}
-.segmented button:hover { color: var(--ink); }
-.segmented button[aria-selected="true"],
-.segmented button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

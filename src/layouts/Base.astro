@@ -43,9 +43,11 @@ const {
     </script>
   </head>
   <body>
+    <!-- Premier élément atteint avec Tab : saute directement au contenu -->
+    <a class="skip-link" href="#contenu">Aller au contenu</a>
     <div class="container">
       <Header />
-      <main>
+      <main id="contenu" tabindex="-1">
         <slot />
       </main>
       <Footer />

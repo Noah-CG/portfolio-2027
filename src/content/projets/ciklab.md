@@ -1,6 +1,6 @@
 ---
 titre: "Refonte CikLab"
-description: "Refonte de l’interface pendant mon stage au Village by CA."
+description: "J’ai refait l’interface de CikLab pendant mes 3 mois de stage au Village by CA."
 tags: ["UI/UX", "Refonte"]
 date: 2026-06-01
 ---

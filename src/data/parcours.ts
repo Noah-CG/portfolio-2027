@@ -12,7 +12,7 @@ export type Etape = {
 export const experiences: Etape[] = [
   {
     initiales: "CL",
-    titre: "Stage — CikLab",
+    titre: "Stagiaire UI/UX & vidéo",
     role: "CikLab",
     date: "Avril – Juin 2026",
     lieu: "Village by CA",

@@ -1,6 +1,6 @@
 ---
 titre: "FlorAtWork"
-description: "Une application conçue de A à Z : recherche utilisateur, maquettes Figma et développement."
+description: "J’ai conçu FlorAtWork de A à Z : recherche utilisateur, maquettes Figma, puis le code."
 tags: ["UI/UX", "Développement web"]
 date: 2026-04-01
 ---

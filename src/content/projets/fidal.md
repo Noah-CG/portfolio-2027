@@ -1,6 +1,6 @@
 ---
 titre: "Vidéo institutionnelle Fidal"
-description: "Captation, scénarisation et montage pour la communication du cabinet."
+description: "J’ai écrit, filmé et monté la vidéo institutionnelle du cabinet, entre Elbeuf et Caen."
 tags: ["Vidéo", "Montage"]
 date: 2025-12-01
 ---

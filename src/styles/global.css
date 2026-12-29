@@ -110,7 +110,8 @@ a { color: inherit; text-underline-offset: 0.2em; }
 /* Hors du menu, les liens n'ont pas de marge : la vague passe dessous */
 :not(nav) > .vague::after { bottom: -0.22em; height: max(7px, 0.24em); }
 .vague:is(:hover, :focus-visible, [aria-current])::after,
-a:is(:hover, :focus-visible) > .vague::after { clip-path: inset(0); }
+a:is(:hover, :focus-visible) .vague::after,
+button:is(:hover, :focus-visible, [aria-pressed="true"]) > .vague::after { clip-path: inset(0); }
 
 /* Texte lu par les lecteurs d'écran mais invisible à l'écran */
 .visually-hidden {

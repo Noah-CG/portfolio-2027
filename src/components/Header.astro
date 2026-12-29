@@ -7,10 +7,12 @@ const liens = [
   { href: "/#parcours", label: "Parcours" },
   { href: "/#contact", label: "Contact" },
 ];
+// Sur la page « Tous mes projets » et les fiches, « Projets » est souligné
+const dansProjets = Astro.url.pathname.startsWith("/projets");
 ---
 <header class="header">
   <nav aria-label="Navigation principale">
-    {liens.map((lien) => <a class="vague" href={lien.href}>{lien.label}</a>)}
+    {liens.map((lien) => <a class="vague" href={lien.href} aria-current={dansProjets && lien.label === "Projets" ? "true" : undefined}>{lien.label}</a>)}
   </nav>
 
   <button id="theme-toggle" class="theme-btn" type="button" aria-label="Passer en mode sombre">
@@ -67,7 +69,8 @@ const liens = [
     { rootMargin: "-30% 0px -65% 0px" }
   );
 
-  parId.forEach((_, id) => {
+  // Seulement sur l'accueil : ailleurs, le lien souligné ne change pas
+  if (location.pathname === "/") parId.forEach((_, id) => {
     const section = document.getElementById(id);
     if (section) observer.observe(section);
   });

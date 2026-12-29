@@ -9,6 +9,12 @@ const liens = [
 ];
 ---
 <header class="header">
+  <!-- Signature : même contraste gras / italique fin que le nom du CV -->
+  <a class="signature" href="/" aria-label="Noah Christophe Gallouin, retour à l’accueil">
+    <span class="signature-bold">Noah</span>
+    <span class="signature-thin">Gallouin</span>
+  </a>
+
   <nav aria-label="Navigation principale">
     {liens.map((lien) => <a href={lien.href}>{lien.label}</a>)}
   </nav>
@@ -49,6 +55,28 @@ const liens = [
     localStorage.setItem("theme", next);
     updateLabel(next);
   });
+
+  // Souligne le lien de la section en train d'être lue.
+  // IntersectionObserver prévient quand une section traverse une "bande"
+  // invisible placée au tiers haut de l'écran.
+  const liens = [...document.querySelectorAll<HTMLAnchorElement>(".header nav a")];
+  const parId = new Map(liens.map((a) => [a.hash.slice(1), a]));
+
+  const observer = new IntersectionObserver(
+    (entrees) => {
+      entrees.forEach((entree) => {
+        if (!entree.isIntersecting) return;
+        liens.forEach((a) => a.removeAttribute("aria-current"));
+        parId.get(entree.target.id)?.setAttribute("aria-current", "true");
+      });
+    },
+    { rootMargin: "-30% 0px -65% 0px" }
+  );
+
+  parId.forEach((_, id) => {
+    const section = document.getElementById(id);
+    if (section) observer.observe(section);
+  });
 </script>
 
 <style>
@@ -60,7 +88,7 @@ const liens = [
     grid-template-columns: 1fr auto 1fr;
     align-items: center;
     gap: 16px;
-    padding: 12px 0;
+    padding: 14px 0;
     /* Mêmes points que le fond, fixés à l'écran : ils se fondent */
     background-color: var(--bg);
     background-image: radial-gradient(var(--dot) 1px, transparent 1px);
@@ -68,42 +96,65 @@ const liens = [
     background-attachment: fixed;
   }
 
+  /* --- Signature à gauche --- */
+  .signature {
+    justify-self: start;
+    font-size: 20px;
+    line-height: 1;
+    text-decoration: none;
+    letter-spacing: -0.01em;
+  }
+  .signature-bold { font-weight: 700; }
+  .signature-thin { font-weight: 300; font-style: italic; }
+
+  /* --- Menu : de simples liens texte, plus de pilule --- */
   nav {
-    grid-column: 2;
     display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 4px;
-    padding: 6px;
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 999px;
+    gap: 32px;
   }
   nav a {
-    padding: 10px 18px;
-    border-radius: 999px;
+    position: relative;
+    padding: 10px 0; /* zone cliquable confortable sans fond visible */
     text-decoration: none;
     font-size: 15px;
     font-weight: 500;
     color: var(--muted);
+    transition: color 0.2s var(--ease-out);
   }
-  nav a:hover {
-    color: var(--ink);
-    background: var(--soft);
-  }
+  nav a:hover,
+  nav a[aria-current] { color: var(--ink); }
 
+  /* Trait orange "dessiné à la main" sous le lien actif.
+     L'image SVG sert de pochoir (mask) : sa couleur n'a pas d'importance,
+     c'est background-color qui colore le trait → il suit le thème. */
+  nav a::after {
+    content: "";
+    position: absolute;
+    left: -4px;
+    right: -4px;
+    bottom: 2px;
+    height: 7px;
+    background-color: var(--accent);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 8' preserveAspectRatio='none'%3E%3Cpath d='M2 5.5C20 2.5 38 6 55 3.8S85 2.4 98 4.6' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 8' preserveAspectRatio='none'%3E%3Cpath d='M2 5.5C20 2.5 38 6 55 3.8S85 2.4 98 4.6' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+    /* Le trait "se dessine" de gauche à droite */
+    clip-path: inset(0 100% 0 0);
+    transition: clip-path 0.35s var(--ease-out);
+  }
+  nav a[aria-current]::after { clip-path: inset(0 0 0 0); }
+
+  /* --- Bouton thème --- */
   .theme-btn {
-    grid-column: 3;
     justify-self: end;
-    margin-right: 16px;
     display: grid;
     place-items: center;
-    width: 48px;
-    height: 48px;
+    width: 44px;
+    height: 44px;
     border-radius: 50%;
     border: 1px solid var(--line);
     background: var(--surface);
     color: var(--ink);
+    transition: border-color 0.2s var(--ease-out);
   }
   .theme-btn:hover { border-color: var(--accent); }
 
@@ -111,10 +162,19 @@ const liens = [
   :global([data-theme="dark"]) .icon-sun { display: block; }
   :global([data-theme="dark"]) .icon-moon { display: none; }
 
-  /* Mobile : le bouton en haut à droite, le menu dessous */
+  /* Mobile : signature + bouton en haut, menu sur une ligne dessous */
   @media (max-width: 760px) {
-    nav { grid-column: 1 / -1; grid-row: 2; }
-    .theme-btn { grid-row: 1; margin-right: 0; }
-    nav a { padding: 10px 14px; }
+    .header {
+      grid-template-columns: 1fr auto;
+      row-gap: 4px;
+      padding: 10px 0 6px;
+    }
+    nav {
+      grid-column: 1 / -1;
+      grid-row: 2;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    nav a { font-size: 14px; }
   }
 </style>

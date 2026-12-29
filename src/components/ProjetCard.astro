@@ -5,14 +5,10 @@ import { fr } from "../utils/typo";
 
 interface Props {
   projet: CollectionEntry<"projets">;
-  numero: number;                 // 1 → affiché « 01 »
   taille?: "grand" | "petit";     // le projet mis en avant est « grand »
 }
-const { projet, numero, taille = "petit" } = Astro.props;
+const { projet, taille = "petit" } = Astro.props;
 const { titre, description, tags, image } = projet.data;
-
-// 1 → "01", 2 → "02"… : padStart complète avec des zéros à gauche
-const num = String(numero).padStart(2, "0");
 ---
 <!-- Plus de boîte autour du projet : l'image et le texte sont posés sur le fond -->
 <article class:list={["projet", `projet--${taille}`]}>
@@ -31,7 +27,6 @@ const num = String(numero).padStart(2, "0");
   </div>
 
   <div class="projet-body">
-    <span class="projet-num num" aria-hidden="true">{num}</span>
     <div class="projet-texte">
       <!-- Les tags : les SEULES pilules du site -->
       <ul class="projet-tags" aria-label="Catégories">
@@ -91,16 +86,7 @@ const num = String(numero).padStart(2, "0");
      la carte ne "saute" pas */
   .projet:hover .projet-img { transform: scale(1.04); }
 
-  /* --- Texte : le numéro en marge, le reste à côté --- */
-  .projet-body {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 18px;
-    align-items: start;
-  }
-  .projet-num { font-size: 40px; }
-  .projet--grand .projet-num { font-size: 64px; }
-
+  /* --- Texte --- */
   .projet-texte { display: flex; flex-direction: column; gap: 10px; }
   .projet-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
   .projet-title { font-size: 20px; font-weight: 600; line-height: 1.25; }
@@ -125,7 +111,6 @@ const num = String(numero).padStart(2, "0");
   }
 
   @media (max-width: 560px) {
-    .projet-num, .projet--grand .projet-num { font-size: 36px; }
     .projet--grand .projet-title { font-size: 22px; }
   }
 </style>

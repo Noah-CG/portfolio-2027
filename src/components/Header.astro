@@ -89,7 +89,11 @@ const liens = [
     align-items: center;
     gap: 16px;
     padding: 14px 0;
+    /* Mêmes points que le fond, fixés à l'écran : ils se fondent */
     background-color: var(--bg);
+    background-image: radial-gradient(var(--dot) 1px, transparent 1px);
+    background-size: 22px 22px;
+    background-attachment: fixed;
   }
 
   /* --- Signature à gauche : gras puis italique, comme sur le CV --- */
@@ -106,15 +110,35 @@ const liens = [
   /* --- Menu : de simples liens texte --- */
   nav { display: flex; gap: 32px; }
   nav a {
+    position: relative; /* sert de repère à la vague */
     padding: 10px 0; /* zone cliquable confortable sans fond visible */
     font-size: 18px;
     color: var(--ink);
-    text-decoration: 2px underline transparent;
-    text-underline-offset: 6px;
-    transition: text-decoration-color 0.2s var(--ease-out);
+    text-decoration: none;
   }
   nav a:hover,
-  nav a[aria-current] { color: var(--titre); text-decoration-color: currentColor; }
+  nav a[aria-current] { color: var(--titre); }
+
+  /* Trait orange "dessiné à la main" sous le lien
+     actif, et au survol des autres.
+     L'image SVG sert de pochoir (mask) : sa couleur n'a pas d'importance,
+     c'est background-color qui colore le trait → il suit le thème. */
+  nav a::after {
+    content: "";
+    position: absolute;
+    left: -4px;
+    right: -4px;
+    bottom: 2px;
+    height: 7px;
+    background-color: var(--accent);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 8' preserveAspectRatio='none'%3E%3Cpath d='M2 5.5C20 2.5 38 6 55 3.8S85 2.4 98 4.6' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 8' preserveAspectRatio='none'%3E%3Cpath d='M2 5.5C20 2.5 38 6 55 3.8S85 2.4 98 4.6' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+    /* Le trait "se dessine" de gauche à droite */
+    clip-path: inset(0 100% 0 0);
+    transition: clip-path 0.35s var(--ease-out);
+  }
+  nav a:hover::after,
+  nav a[aria-current]::after { clip-path: inset(0 0 0 0); }
 
   /* --- Bouton thème : l'icône seule --- */
   .theme-btn {

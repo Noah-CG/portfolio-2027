@@ -22,7 +22,7 @@ const projets = (await getCollection("projets"))
   <div class="projets-grid">
     {projets.map((p, i) => (
       <div class:list={["slot", `slot-${i + 1}`]}>
-        <ProjetCard projet={p} numero={i + 1} taille={i === 0 ? "grand" : "petit"} />
+        <ProjetCard projet={p} taille={i === 0 ? "grand" : "petit"} />
       </div>
     ))}
   </div>

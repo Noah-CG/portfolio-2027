@@ -1,5 +1,5 @@
 /* ===== Couleurs : mode clair =====
-   Les deux couleurs du CV : l'orange #F46036 et le bleu #414770, sur fond blanc. */
+   Les deux couleurs du CV : l'orange #F46036 et le bleu #414770, sur fond blanc à points. */
 :root {
   color-scheme: light; /* barres de défilement et champs en clair */
   --bg: #FFFFFF;
@@ -13,6 +13,7 @@
   --accent-text: var(--titre); /* petit texte : jamais en orange */
   --on-accent: #1D1D22;
   --soft: #FDEBE3;
+  --dot: #D9DBE3;         /* les points du fond, comme sur le CV */
 
   --radius-lg: 0;
   --radius-md: 0;
@@ -37,6 +38,7 @@
   --line: #343955;
   --on-accent: #14172B;
   --soft: #242948;
+  --dot: #2B3048;
 }
 
 /* ===== Reset ===== */
@@ -47,6 +49,9 @@ body {
   font-family: var(--font-body);
   color: var(--ink);
   background-color: var(--bg);
+  background-image: radial-gradient(var(--dot) 1px, transparent 1px);
+  background-size: 22px 22px;
+  background-attachment: fixed; /* les points restent alignés avec ceux du header */
   font-size: 18px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;

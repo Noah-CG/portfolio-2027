@@ -9,6 +9,7 @@ export const logiciels: Logiciel[] = [
   { nom: "Premiere Pro", cat: "crea" },
   { nom: "After Effects", cat: "crea" },
   { nom: "Figma", cat: "crea" },
+  { nom: "Affinity", cat: "crea" },
   { nom: "HTML", cat: "web" },
   { nom: "CSS", cat: "web" },
   { nom: "JavaScript", cat: "web" },
@@ -16,6 +17,8 @@ export const logiciels: Logiciel[] = [
   { nom: "Next.js", cat: "web" },
   { nom: "SQL", cat: "web" },
   { nom: "Git", cat: "web" },
+  { nom: "Claude", cat: "web" },
+  { nom: "Astro", cat: "web" },
 ];
 
 export const categories = { web: "Web", crea: "Créa" } as const;

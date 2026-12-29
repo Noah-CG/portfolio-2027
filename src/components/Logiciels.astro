@@ -35,7 +35,7 @@ const groupes = (Object.keys(categories) as (keyof typeof categories)[]).map((ca
   .logiciels {
     display: grid;
     grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr);
-    gap: 32px 72px;
+    gap: 40px 96px;
     align-items: start;
   }
   .logiciels-titre { max-width: 12ch; }
@@ -45,7 +45,7 @@ const groupes = (Object.keys(categories) as (keyof typeof categories)[]).map((ca
     display: grid;
     grid-template-columns: 88px minmax(0, 1fr);
     gap: 16px;
-    padding: 20px 0;
+    padding: 30px 0;
     border-top: 1px solid var(--line);
   }
   .ligne:last-child { border-bottom: 1px solid var(--line); }

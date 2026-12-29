@@ -136,11 +136,11 @@ section[id], footer[id] { scroll-margin-top: 110px; }
 
 /* ===== Sections ===== */
 /* Plus d'espace entre les sections : sans cartes, c'est le vide qui sépare */
-main { display: flex; flex-direction: column; gap: 104px; padding-top: 24px; }
+main { display: flex; flex-direction: column; gap: 176px; padding-top: 32px; }
 .section-head { display: flex; flex-direction: column; gap: 16px; }
 
 @media (max-width: 640px) {
-  main { gap: 72px; padding-top: 8px; }
+  main { gap: 112px; padding-top: 8px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

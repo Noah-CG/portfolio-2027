@@ -9,12 +9,6 @@ const liens = [
 ];
 ---
 <header class="header">
-  {/* Signature : même contraste gras / italique fin que le nom du CV */}
-  <a class="signature" href="/" aria-label="Noah Christophe Gallouin, retour à l’accueil">
-    <span class="signature-bold">Noah</span>{" "}
-    <span class="signature-thin">Gallouin</span>
-  </a>
-
   <nav aria-label="Navigation principale">
     {liens.map((lien) => <a href={lien.href}>{lien.label}</a>)}
   </nav>
@@ -85,7 +79,7 @@ const liens = [
     top: 0;
     z-index: 10;
     display: grid;
-    grid-template-columns: 1fr auto 1fr;
+    grid-template-columns: 1fr auto; /* menu à gauche, thème à droite */
     align-items: center;
     gap: 16px;
     padding: 14px 0;
@@ -96,19 +90,8 @@ const liens = [
     background-attachment: fixed;
   }
 
-  /* --- Signature à gauche : gras puis italique, comme sur le CV --- */
-  .signature {
-    justify-self: start;
-    font-size: 24px;
-    line-height: 1;
-    color: var(--titre);
-    text-decoration: none;
-  }
-  .signature-bold { font-weight: 700; }
-  .signature-thin { font-style: italic; }
-
   /* --- Menu : de simples liens texte --- */
-  nav { display: flex; gap: 32px; }
+  nav { display: flex; gap: 40px; }
   nav a {
     position: relative; /* sert de repère à la vague */
     padding: 10px 0; /* zone cliquable confortable sans fond visible */
@@ -158,19 +141,10 @@ const liens = [
   :global([data-theme="dark"]) .icon-sun { display: block; }
   :global([data-theme="dark"]) .icon-moon { display: none; }
 
-  /* Mobile : signature + bouton en haut, menu sur une ligne dessous */
+  /* Mobile : tout tient sur une seule ligne */
   @media (max-width: 760px) {
-    .header {
-      grid-template-columns: 1fr auto;
-      row-gap: 4px;
-      padding: 10px 0 6px;
-    }
-    nav {
-      grid-column: 1 / -1;
-      grid-row: 2;
-      justify-content: space-between;
-      gap: 12px;
-    }
+    .header { gap: 12px; padding: 8px 0; }
+    nav { justify-content: space-between; gap: 10px; }
     nav a { font-size: 17px; }
   }
 </style>

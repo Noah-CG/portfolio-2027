@@ -1,0 +1,67 @@
+---
+import { Image } from "astro:assets";
+import allint from "../assets/projets/all-int.jpg";
+import floratwork from "../assets/projets/floratwork.jpg";
+import ciklab from "../assets/projets/ciklab.jpg";
+
+interface Props {
+  variante: "tirages" | "allint" | "logo";
+}
+const { variante } = Astro.props;
+const tirages = [
+  { id: "ciklab", nom: "Refonte CikLab", image: ciklab },
+  { id: "floratwork", nom: "FlorAtWork", image: floratwork },
+  { id: "all-int", nom: "All Int", image: allint },
+];
+---
+{variante === "tirages" && (
+  <ul class="tirages" aria-label="Trois de mes projets">
+    {tirages.map((t) => (
+      <li>
+        <a href={`/projets/${t.id}`} aria-label={t.nom}>
+          <Image src={t.image} alt="" widths={[320, 640]} sizes="(max-width: 760px) 60vw, 340px" loading="eager" />
+        </a>
+      </li>
+    ))}
+  </ul>
+)}
+
+{variante === "allint" && (
+  <a class="seul" href="/projets/all-int" aria-label="All Int">
+    <Image src={allint} alt="" widths={[400, 800, 1100]} sizes="(max-width: 760px) 90vw, 500px" loading="eager" />
+  </a>
+)}
+
+{variante === "logo" && (
+  <svg class="logo" viewBox="7 52 231 146" aria-hidden="true">
+    <path fill="var(--titre)" d="M7.70781 194V54H57.9078L85.7078 176H89.3078V54H115.308V194H65.1078L37.3078 72H33.7078V194H7.70781Z" />
+    <path fill="var(--titre)" d="M89.7695 194V54H114.97V131.4H118.57L151.37 94.8H184.17L138.37 142.8L185.77 194H153.37L118.57 154.6H114.97V194H89.7695Z" />
+    <circle cx="218.46" cy="177.8" r="19" fill="var(--accent)" />
+  </svg>
+)}
+
+<style>
+  img { display: block; width: 100%; object-fit: cover; }
+
+  /* Trois tirages posés sur la table, qui se chevauchent */
+  .tirages { position: relative; aspect-ratio: 1 / 1.06; margin: 0; padding: 0; list-style: none; }
+  .tirages li { position: absolute; width: 68%; }
+  .tirages li:nth-child(1) { top: 0; right: 0; rotate: 4deg; }
+  .tirages li:nth-child(2) { top: 27%; left: 0; rotate: -5deg; }
+  .tirages li:nth-child(3) { bottom: 0; right: 3%; rotate: 2deg; }
+  .tirages a { display: block; padding: 8px; border-radius: 14px; background: #fff; border: 1px solid var(--line); transition: rotate 0.3s var(--ease-out); }
+  .tirages img { aspect-ratio: 4 / 3; border-radius: 8px; }
+  /* Au survol ou au clavier, le tirage passe devant et se redresse un peu */
+  .tirages li:is(:hover, :focus-within) { z-index: 1; }
+  .tirages a:hover { rotate: -2deg; }
+
+  .seul { display: block; }
+  .seul img { aspect-ratio: 1; border-radius: 20px; }
+
+  .logo { display: block; width: min(100%, 420px); height: auto; margin: 0 auto; }
+
+  @media (max-width: 760px) {
+    .tirages { width: min(100%, 340px); margin: 0 auto; }
+    .logo { width: 200px; margin: 0; }
+  }
+</style>

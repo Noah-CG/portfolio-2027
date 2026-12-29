@@ -8,7 +8,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import opentype from "opentype.js";
 
-const titres = ["Noah", "Christophe Gallouin", "On travaille", "ensemble ?", "404"];
+const titres = ["Noah", "Christophe Gallouin", "Travaillons", "ensemble", "404"];
 
 const chemin = process.argv[2];
 if (!chemin) throw new Error("Indique le chemin du fichier de police.");

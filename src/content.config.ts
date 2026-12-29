@@ -11,7 +11,8 @@ const projets = defineCollection({
       titre: z.string(),
       description: z.string(),
       tags: z.array(z.string()),
-      date: z.coerce.date(),
+      date: z.coerce.date(), // sert à trier les projets
+      periode: z.string().optional(), // texte affiché à la place de la date, ex. "janvier – avril 2026"
       image: image().optional(), // facultatif tant que tu n'as pas tes visuels
     }),
 });

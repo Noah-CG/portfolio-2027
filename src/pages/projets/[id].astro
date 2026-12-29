@@ -14,9 +14,10 @@ export async function getStaticPaths() {
 }
 
 const { projet } = Astro.props;
-const { titre, description, tags, date, image } = projet.data;
+const { titre, description, tags, date, periode, image } = projet.data;
 const { Content } = await render(projet);
-const dateLisible = date.toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
+// Si le projet a une période, on l'affiche ; sinon on affiche le mois et l'année
+const dateLisible = periode ?? date.toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
 ---
 <Base pageTitle={`${titre} — Noah Gallouin`} description={description}>
   <article class="card projet">
@@ -24,7 +25,7 @@ const dateLisible = date.toLocaleDateString("fr-FR", { month: "long", year: "num
 
     <header class="projet-head">
       <!-- La date en simple texte : plus d'étiquette orange en majuscules -->
-      <p class="projet-date"><time datetime={date.toISOString().slice(0, 7)}>{dateLisible}</time></p>
+      <p class="projet-date">{periode ? dateLisible : <time datetime={date.toISOString().slice(0, 7)}>{dateLisible}</time>}</p>
       <h1 class="projet-title">{fr(titre)}</h1>
       <p class="projet-desc">{fr(description)}</p>
       <ul class="projet-tags">

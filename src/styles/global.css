@@ -51,7 +51,7 @@ body {
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
-img { max-width: 100%; display: block; }
+img { max-width: 100%; height: auto; display: block; } /* height: auto garde les proportions des images */
 h1, h2, h3, h4, p { margin: 0; }
 /* Les titres se coupent en lignes équilibrées, les paragraphes évitent
    un mot tout seul sur la dernière ligne */

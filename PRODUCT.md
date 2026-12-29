@@ -30,13 +30,13 @@ Consulté depuis un lien envoyé avec une candidature (e-mail, LinkedIn, platefo
 - Le code est commenté en français : Noah apprend à coder, chaque changement s'explique.
 - Méthode : une branche par chantier, un commit par section avec un message clair (`style(hero): …`).
 - `npm run build` doit passer sans erreur.
-- Photo du Hero : détectée automatiquement si `src/assets/photo-noah.{jpg,jpeg,png,webp}` existe, sinon un cadre « Photo à venir » s'affiche.
+- Photo du Hero : détectée automatiquement si `src/assets/photo-noah.{jpg,jpeg,png,webp}` existe, sinon un cadre « Photo à venir » s'affiche en développement seulement, jamais sur le site publié.
 - Décidé : pas de flèche dessinée à la main sur le site.
 
 ## Brand Commitments
 - La direction artistique suit celle du CV de Noah, et ne change pas.
 - Couleurs : uniquement les variables de `src/styles/global.css` (`--titre`, `--accent`, `--ink`, `--muted`, `--bleu`, `--line`…). Bleu #414770 et orange #F46036, ceux du CV. L'orange est réservé aux grands titres et aux petits décors (vague, ronds) : son contraste est trop faible pour le petit texte.
-- Typographie : Author (Fontshare) pour tout le texte, téléchargée à la compilation ; aucun fichier de police dans Git, sa licence l'interdit. Sergio Trendy pour les grands titres orange, tracés en SVG par `scripts/tracer-titres.mjs` ; licence payante obligatoire avant publication.
+- Typographie : Author (Fontshare) pour tout le texte, téléchargée à la compilation ; aucun fichier de police dans Git, sa licence l'interdit. Sergio Trendy pour les grands titres orange, tracés en SVG par `scripts/tracer-titres.mjs` ; version gratuite, limitée à l'usage personnel : Noah l'utilise en connaissance de cause pour ce portfolio sans revenus.
 - Nom : « Noah » en énorme orange, « Christophe Gallouin » dessous, de la même largeur. Métier en gras italique bleu.
 - Infos séparées par des « / », intitulés en gras italique, comme sur le CV.
 - Les titres de projet sont les liens, soulignés par la vague orange (`.vague`) au survol.
@@ -52,7 +52,7 @@ Consulté depuis un lien envoyé avec une candidature (e-mail, LinkedIn, platefo
 - Logiciels : `src/data/logiciels.ts`.
 - 23 projets rédigés dans `src/content/projets/`.
 - CV en PDF : `public/CV.pdf` (boutons « Télécharger mon CV » du Hero et du Contact).
-- Manquants à fournir par Noah : sa photo, la licence de Sergio Trendy, un CV corrigé (sans adresse complète, sans la lettre, avec le numéro 07 83 78 46 42).
+- À compléter plus tard par Noah : sa photo, et un CV corrigé (sans adresse complète, sans la lettre, avec le numéro 07 83 78 46 42).
 - Ne pas inventer de projets, de dates, d'écoles, d'entreprises, de chiffres ni de témoignages : attendre le contenu réel.
 
 ## Product Principles

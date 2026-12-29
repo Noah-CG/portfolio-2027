@@ -150,5 +150,6 @@ const contacts = [
     .hero-phrase { font-size: 20px; }
     .hero-cv { width: 100%; }
     .hero-visuel { margin-top: 64px; }
+    .hero-visuel:not(:has(*)) { display: none; } /* pas de photo : pas de vide en trop */
   }
 </style>

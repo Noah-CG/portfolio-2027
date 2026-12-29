@@ -7,7 +7,8 @@ const projets = (await getCollection("projets"))
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
   .slice(0, 3);
 ---
-<section id="projets" class="projets" aria-labelledby="projets-titre">
+<!-- Carte blanche (classe .card de global.css) -->
+<section id="projets" class="card projets" aria-labelledby="projets-titre">
   <div class="projets-head">
     <h2 id="projets-titre" class="section-title">Mes projets récents</h2>
     <!-- Simple lien texte, plus de pilule -->

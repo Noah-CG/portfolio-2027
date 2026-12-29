@@ -64,6 +64,8 @@ const num = String(numero).padStart(2, "0");
     border: 1px solid var(--line);
     background: var(--soft);
   }
+  /* Dans la carte blanche, les pilules prennent le fond pêche pour rester visibles */
+  .projet-tags :global(.pill) { background: var(--soft); border-color: transparent; }
   .projet-img {
     display: block;
     width: 100%;

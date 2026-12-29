@@ -136,9 +136,14 @@ const Fleche = (Object.values(fleches)[0] as { default?: any } | undefined)?.def
 </section>
 
 <style>
-  /* La section est posée directement sur le fond à points : pas de carte.
+  /* Fond pêche (--soft) : l'accueil se distingue des cartes blanches
+     des autres sections.
      Grille : le nom puis le texte à gauche, la photo sur toute la hauteur à droite. */
   .hero {
+    background: var(--soft);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: 56px;
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(220px, 340px);
     grid-template-areas:
@@ -146,7 +151,6 @@ const Fleche = (Object.values(fleches)[0] as { default?: any } | undefined)?.def
       "body photo";
     align-items: start;
     gap: 40px 56px;
-    padding-top: 24px;
   }
 
   /* --- Le nom --- */
@@ -261,6 +265,7 @@ const Fleche = (Object.values(fleches)[0] as { default?: any } | undefined)?.def
     height: 48px;
     border-radius: 50%;
     border: 1.5px solid var(--accent);
+    background: var(--surface); /* se détache du fond pêche */
     color: var(--ink);
     transition: background-color 0.2s var(--ease-out), color 0.2s var(--ease-out);
   }
@@ -274,7 +279,8 @@ const Fleche = (Object.values(fleches)[0] as { default?: any } | undefined)?.def
     align-self: center;
     aspect-ratio: 4 / 5;
     border-radius: var(--radius-lg);
-    background: var(--soft);
+    background: var(--surface); /* blanc : se détache du fond pêche */
+    border: 1px solid var(--line);
     overflow: hidden;
     display: grid;
     place-items: center;
@@ -290,7 +296,7 @@ const Fleche = (Object.values(fleches)[0] as { default?: any } | undefined)?.def
       grid-template-columns: minmax(0, 1fr);
       grid-template-areas: "head" "body" "photo";
       gap: 32px;
-      padding-top: 8px;
+      padding: 32px 20px;
     }
     .hero-photo { width: min(100%, 300px); justify-self: center; rotate: 0deg; }
     .hero-fleche { display: none; } /* pas la place à côté du nom sur petit écran */

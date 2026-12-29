@@ -2,11 +2,6 @@
 import TitreTrace from "./TitreTrace.astro";
 import HeroVisuel from "./HeroVisuel.astro";
 
-interface Props {
-  visuel?: "tirages" | "allint" | "logo";
-}
-const { visuel = "tirages" } = Astro.props;
-
 // Les liens de contact : modifie-les ici, le HTML se met à jour tout seul.
 const contacts = [
   {
@@ -41,8 +36,6 @@ const contacts = [
     <TitreTrace texte="Christophe Gallouin" class="hero-famille" />
   </h1>
 
-  <div class="hero-visuel"><HeroVisuel variante={visuel} /></div>
-
   <div class="hero-texte">
     <p class="hero-metier">Développeur web et UI/UX designer</p>
     <p class="hero-phrase">Étudiant de 20&nbsp;ans en BUT MMI, je cherche un <strong>stage</strong> dans le web.</p>
@@ -68,6 +61,8 @@ const contacts = [
       </ul>
     </div>
   </div>
+
+  <div class="hero-visuel"><HeroVisuel /></div>
 </section>
 
 <style>

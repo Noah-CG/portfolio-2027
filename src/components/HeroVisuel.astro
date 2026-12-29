@@ -4,17 +4,25 @@ import allint from "../assets/projets/all-int.jpg";
 import floratwork from "../assets/projets/floratwork.jpg";
 import ciklab from "../assets/projets/ciklab.jpg";
 
-interface Props {
-  variante: "tirages" | "allint" | "logo";
-}
-const { variante } = Astro.props;
+// TA PHOTO : dépose-la ici, src/assets/photo-noah.jpg (ou .jpeg, .png, .webp).
+// En portrait, au moins 1000 × 1250 px. Le code la détecte tout seul ;
+// en attendant, trois tirages de projets prennent sa place.
+const photos = import.meta.glob<{ default: ImageMetadata }>(
+  "../assets/photo-noah.{jpg,jpeg,png,webp}",
+  { eager: true }
+);
+const photo = Object.values(photos)[0]?.default;
+
 const tirages = [
   { id: "ciklab", nom: "Refonte CikLab", image: ciklab },
   { id: "floratwork", nom: "FlorAtWork", image: floratwork },
   { id: "all-int", nom: "All Int", image: allint },
 ];
 ---
-{variante === "tirages" && (
+{photo ? (
+  <Image src={photo} alt="Portrait de Noah Christophe Gallouin" class="photo"
+    widths={[320, 640, 960]} sizes="(max-width: 760px) 240px, 440px" loading="eager" />
+) : (
   <ul class="tirages" aria-label="Trois de mes projets">
     {tirages.map((t) => (
       <li>
@@ -24,20 +32,6 @@ const tirages = [
       </li>
     ))}
   </ul>
-)}
-
-{variante === "allint" && (
-  <a class="seul" href="/projets/all-int" aria-label="All Int">
-    <Image src={allint} alt="" widths={[400, 800, 1100]} sizes="(max-width: 760px) 90vw, 500px" loading="eager" />
-  </a>
-)}
-
-{variante === "logo" && (
-  <svg class="logo" viewBox="7 52 231 146" aria-hidden="true">
-    <path fill="var(--titre)" d="M7.70781 194V54H57.9078L85.7078 176H89.3078V54H115.308V194H65.1078L37.3078 72H33.7078V194H7.70781Z" />
-    <path fill="var(--titre)" d="M89.7695 194V54H114.97V131.4H118.57L151.37 94.8H184.17L138.37 142.8L185.77 194H153.37L118.57 154.6H114.97V194H89.7695Z" />
-    <circle cx="218.46" cy="177.8" r="19" fill="var(--accent)" />
-  </svg>
 )}
 
 <style>
@@ -55,13 +49,10 @@ const tirages = [
   .tirages li:is(:hover, :focus-within) { z-index: 1; }
   .tirages a:hover { rotate: -2deg; }
 
-  .seul { display: block; }
-  .seul img { aspect-ratio: 1; border-radius: 20px; }
-
-  .logo { display: block; width: min(100%, 420px); height: auto; margin: 0 auto; }
+  .photo { width: min(100%, 440px); margin-left: auto; aspect-ratio: 4 / 5; border-radius: 24px; }
 
   @media (max-width: 760px) {
     .tirages { width: min(100%, 340px); margin: 0 auto; }
-    .logo { width: 200px; margin: 0; }
+    .photo { width: 240px; margin: 0; } /* la photo ne prend pas tout l'écran */
   }
 </style>

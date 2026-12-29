@@ -96,6 +96,30 @@ a { color: inherit; text-underline-offset: 0.2em; }
   font-size: 13px; font-weight: 500;
 }
 
+/* Vague orange "dessinée à la main" sous un lien : au survol, au clavier et
+   sur la page en cours. L'image SVG sert de pochoir (mask) : c'est
+   background-color qui colore le trait, il suit donc le thème. */
+.vague { position: relative; display: inline-block; }
+.vague::after {
+  --trait: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 8' preserveAspectRatio='none'%3E%3Cpath d='M2 5.5C20 2.5 38 6 55 3.8S85 2.4 98 4.6' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E");
+  content: "";
+  position: absolute;
+  left: -4px;
+  right: -4px;
+  bottom: 2px;
+  height: 7px;
+  background-color: var(--accent);
+  -webkit-mask: var(--trait) center / 100% 100% no-repeat;
+  mask: var(--trait) center / 100% 100% no-repeat;
+  /* Le trait "se dessine" de gauche à droite */
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 0.35s var(--ease-out);
+}
+/* Hors du menu, les liens n'ont pas de marge : la vague passe dessous */
+:not(nav) > .vague::after { bottom: -0.22em; height: max(7px, 0.24em); }
+.vague:is(:hover, :focus-visible, [aria-current])::after,
+a:is(:hover, :focus-visible) > .vague::after { clip-path: inset(0); }
+
 /* Texte lu par les lecteurs d'écran mais invisible à l'écran */
 .visually-hidden {
   position: absolute;

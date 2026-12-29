@@ -5,12 +5,14 @@ import { fr } from "../utils/typo";
 
 interface Props {
   projet: CollectionEntry<"projets">;
-  taille?: "grand" | "petit";     // le projet mis en avant est « grand »
+  taille?: "geant" | "grand" | "petit";
 }
 const { projet, taille = "petit" } = Astro.props;
-const { titre, description, tags, image } = projet.data;
+const { titre, description, image } = projet.data;
+
+// Largeur affichée : le navigateur choisit la bonne image, pas une trop lourde
+const tailles = { geant: "1240px", grand: "700px", petit: "480px" };
 ---
-<!-- Plus de boîte autour du projet : l'image et le texte sont posés sur le fond -->
 <article class:list={["projet", `projet--${taille}`]}>
   <div class="projet-visuel">
     {image ? (
@@ -18,99 +20,73 @@ const { titre, description, tags, image } = projet.data;
         src={image}
         alt=""
         class="projet-img"
-        widths={[400, 800, 1200]}
-        sizes={taille === "grand" ? "(max-width: 760px) 100vw, 640px" : "(max-width: 760px) 100vw, 420px"}
+        widths={[400, 800, 1200, 1600]}
+        sizes={`(max-width: 760px) 100vw, ${tailles[taille]}`}
       />
     ) : (
       <div class="projet-img projet-placeholder" aria-hidden="true">{fr(titre)}</div>
     )}
   </div>
 
-  <div class="projet-body">
-    <div class="projet-texte">
-      <!-- Les tags : les SEULES pilules du site -->
-      <ul class="projet-tags" aria-label="Catégories">
-        {tags.map((t) => <li class="pill">{t}</li>)}
-      </ul>
-      <h3 class="projet-title">{fr(titre)}</h3>
-      <p class="projet-desc">{fr(description)}</p>
-      <!-- Ce lien couvre toute la carte (voir ::after) : on peut cliquer
-           n'importe où sur le projet, mais il n'y a qu'un seul lien à lire -->
-      <a class="projet-link" href={`/projets/${projet.id}`}>
-        Voir le projet<span class="visually-hidden"> {fr(titre)}</span>{" "}
-        <span aria-hidden="true">→</span>
-      </a>
-    </div>
+  <div class="projet-texte">
+    {/* Le titre est le lien. Il couvre tout le projet (voir ::before) :
+        on peut cliquer n'importe où, mais il n'y a qu'un seul lien à lire. */}
+    <h3 class="projet-titre">
+      <a class="projet-lien" href={`/projets/${projet.id}`}><span class="vague">{fr(titre)}</span></a>
+    </h3>
+    <p class="projet-desc">{fr(description)}</p>
   </div>
 </article>
 
 <style>
-  .projet {
-    position: relative; /* sert de repère au lien étiré */
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-  }
+  .projet { position: relative; } /* sert de repère au lien étiré */
 
-  /* --- Visuel --- */
-  .projet-visuel {
-    overflow: hidden; /* l'image zoomée ne dépasse pas du cadre */
-    border-radius: var(--radius-md);
-    border: 1px solid var(--line);
-    background: var(--soft);
-  }
-  /* Dans la carte blanche, les pilules prennent le fond pêche pour rester visibles */
-  .projet-tags :global(.pill) { background: var(--soft); border-color: transparent; }
-  .projet-img {
-    display: block;
-    width: 100%;
-    aspect-ratio: 4 / 3;
-    object-fit: cover;
-    transition: transform 0.6s var(--ease-out);
-  }
-  .projet--grand .projet-img { aspect-ratio: 5 / 4; }
+  .projet-visuel { overflow: hidden; border-radius: 16px; border: 1px solid var(--line); }
+  .projet-img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  .projet--geant .projet-img { aspect-ratio: 2 / 1; }
   .projet-placeholder {
-    /* Pas encore d'image : on affiche le titre en grand à la place */
+    /* Pas encore d'image : on affiche le titre à la place */
     display: grid;
     place-items: center;
     padding: 24px;
     text-align: center;
-    text-wrap: balance;
-    font-family: var(--font-display);
-    font-weight: 900;
+    background: var(--bg);
     font-size: 32px;
+    font-weight: 700;
+    font-style: italic;
     line-height: 1.1;
-    color: var(--accent-text);
-  }
-  /* Effet propre aux projets : l'image se recadre doucement,
-     la carte ne "saute" pas */
-  .projet:hover .projet-img { transform: scale(1.04); }
-
-  /* --- Texte --- */
-  .projet-texte { display: flex; flex-direction: column; gap: 10px; }
-  .projet-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
-  .projet-title { font-size: 20px; font-weight: 600; line-height: 1.25; }
-  .projet--grand .projet-title { font-size: 26px; }
-  .projet-desc { font-size: 15px; line-height: 1.6; color: var(--muted); max-width: 48ch; }
-
-  .projet-link {
-    align-self: flex-start;
-    font-weight: 600;
-    color: var(--accent-text);
-    text-decoration: none;
-  }
-  /* Le lien "s'étire" sur toute la carte */
-  .projet-link::after { content: ""; position: absolute; inset: 0; }
-  .projet:hover .projet-link { text-decoration: underline; }
-  /* Au clavier, le contour entoure toute la carte */
-  .projet-link:focus-visible { outline: none; }
-  .projet-link:focus-visible::after {
-    outline: 3px solid var(--accent-text);
-    outline-offset: 6px;
-    border-radius: var(--radius-md);
+    color: var(--titre);
   }
 
-  @media (max-width: 560px) {
-    .projet--grand .projet-title { font-size: 22px; }
+  .projet-texte { margin-top: 24px; }
+  .projet-titre { font-size: 28px; font-weight: 600; line-height: 1.2; color: var(--titre); }
+  .projet--grand .projet-titre { font-size: 34px; }
+  .projet-desc { margin-top: 12px; max-width: 34em; line-height: 1.55; color: var(--muted); }
+
+  /* Le grand projet : titre à gauche, description à droite, comme les deux colonnes du CV */
+  .projet--geant .projet-texte {
+    display: grid;
+    grid-template-columns: minmax(0, 57fr) minmax(0, 43fr);
+    gap: 12px 64px;
+    align-items: baseline;
+    margin-top: 32px;
+  }
+  .projet--geant .projet-titre { font-size: clamp(38px, 5vw, 64px); line-height: 1.05; }
+  .projet--geant .projet-desc { margin-top: 0; font-size: 20px; }
+
+  .projet-lien { color: inherit; text-decoration: none; }
+  .projet-lien::before { content: ""; position: absolute; inset: 0; z-index: 1; }
+  /* La vague se dessine dès que la souris est sur le projet */
+  .projet:hover .vague::after { clip-path: inset(0); }
+  /* Au clavier, le contour entoure tout le projet */
+  .projet-lien:focus-visible { outline: none; }
+  .projet-lien:focus-visible::before { outline: 3px solid var(--titre); outline-offset: 8px; border-radius: 16px; }
+
+  @media (max-width: 760px) {
+    .projet-texte { margin-top: 18px; }
+    .projet--grand .projet-titre { font-size: 28px; }
+    .projet--geant .projet-img { aspect-ratio: 4 / 3; }
+    .projet--geant .projet-texte { grid-template-columns: minmax(0, 1fr); margin-top: 20px; }
+    .projet--geant .projet-desc { font-size: 18px; }
   }
 </style>

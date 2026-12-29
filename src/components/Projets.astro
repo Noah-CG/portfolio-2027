@@ -1,70 +1,62 @@
 ---
-import { getCollection } from "astro:content";
+import { getEntry } from "astro:content";
 import ProjetCard from "./ProjetCard.astro";
+import { projetsAccueil } from "../data/projets";
 
-// Les 3 projets les plus récents (le premier = le plus récent)
-const projets = (await getCollection("projets"))
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
-  .slice(0, 3);
+const projets = await Promise.all(
+  projetsAccueil.map(async (id) => {
+    const projet = await getEntry("projets", id);
+    if (!projet) throw new Error(`Projet « ${id} » introuvable dans src/content/projets/`);
+    return projet;
+  })
+);
+const [premier, ...autres] = projets;
+// Grand, petit, petit, grand : les tailles se croisent d'une ligne à l'autre
+const tailles = ["grand", "petit", "petit", "grand"] as const;
 ---
-<!-- Carte blanche (classe .card de global.css) -->
-<section id="projets" class="card projets" aria-labelledby="projets-titre">
-  <div class="projets-head">
-    <h2 id="projets-titre" class="section-title">Mes projets récents</h2>
-    <!-- Simple lien texte, plus de pilule -->
-    <a class="voir-plus" href="/projets">
-      Voir tous mes projets <span aria-hidden="true">→</span>
-    </a>
-  </div>
+<section id="projets" class="projets" aria-labelledby="projets-titre">
+  <h2 id="projets-titre" class="section-title">Mes projets</h2>
 
-  <!-- Grille asymétrique : le plus récent en grand à gauche,
-       les deux autres plus petits à droite, décalés vers le bas -->
-  <div class="projets-grid">
-    {projets.map((p, i) => (
-      <div class:list={["slot", `slot-${i + 1}`]}>
-        <ProjetCard projet={p} taille={i === 0 ? "grand" : "petit"} />
-      </div>
+  <ProjetCard projet={premier} taille="geant" />
+
+  <div class="projets-suite">
+    {autres.map((p, i) => (
+      <div class={`place-${i + 1}`}><ProjetCard projet={p} taille={tailles[i % 4]} /></div>
     ))}
   </div>
+
+  <a class="tous" href="/projets"><span class="vague">Voir tous mes projets</span></a>
 </section>
 
 <style>
-  .projets { display: flex; flex-direction: column; gap: 64px; }
-  .projets-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 12px 24px;
+  .projets { display: flex; flex-direction: column; gap: 56px; }
+
+  /* 12 colonnes, dont une laissée vide entre les deux projets d'une ligne */
+  .projets-suite {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 112px 24px;
+    margin-top: 56px;
   }
-  .voir-plus {
-    font-weight: 600;
-    color: var(--accent-text);
+  .place-1 { grid-column: 1 / 8; }
+  .place-2 { grid-column: 9 / 13; margin-top: 120px; }
+  .place-3 { grid-column: 1 / 5; margin-top: 120px; }
+  .place-4 { grid-column: 6 / 13; }
+
+  .tous {
+    align-self: flex-start;
+    margin-top: 40px;
+    padding: 8px 0;
+    font-size: 24px;
+    font-weight: 700;
+    font-style: italic;
+    color: var(--titre);
     text-decoration: none;
   }
-  .voir-plus:hover { text-decoration: underline; }
 
-  .projets-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-    grid-template-areas:
-      "un deux"
-      "un trois";
-    gap: 96px 72px;
-  }
-  /* Le grand projet reste visible pendant qu'on fait défiler les deux autres */
-  .slot-1 { grid-area: un; align-self: start; position: sticky; top: 110px; }
-  .slot-2 { grid-area: deux; margin-top: 64px; } /* le décalage */
-  .slot-3 { grid-area: trois; }
-
-  /* Mobile : une colonne, plus de décalage */
   @media (max-width: 760px) {
-    .projets-grid {
-      grid-template-columns: minmax(0, 1fr);
-      grid-template-areas: "un" "deux" "trois";
-      gap: 72px;
-    }
-    .slot-1 { position: static; }
-    .slot-2 { margin-top: 0; }
+    .projets { gap: 32px; }
+    .projets-suite { grid-template-columns: minmax(0, 1fr); gap: 64px; margin-top: 32px; }
+    .projets-suite > div { grid-column: auto; margin-top: 0; }
   }
 </style>

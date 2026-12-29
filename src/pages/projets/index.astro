@@ -2,25 +2,145 @@
 import { getCollection } from "astro:content";
 import Base from "../../layouts/Base.astro";
 import ProjetCard from "../../components/ProjetCard.astro";
+import TitreTrace from "../../components/TitreTrace.astro";
+import { enAvant, types } from "../../data/projets";
+import { fr } from "../../utils/typo";
 
-const projets = (await getCollection("projets")).sort(
-  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
-);
+const projets = await getCollection("projets");
+
+const devant = enAvant.map((id) => {
+  const projet = projets.find((p) => p.id === id);
+  if (!projet) throw new Error(`Projet « ${id} » introuvable dans src/content/projets/`);
+  return projet;
+});
+// Une ligne « grand, petit », la suivante « petit, grand »
+const tailles = ["grand", "petit", "petit", "grand"] as const;
+
+const autres = projets
+  .filter((p) => !enAvant.includes(p.id))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .map((p) => ({
+    id: p.id,
+    titre: p.data.titre,
+    tags: p.data.tags.join(" / "),
+    quand: p.data.periode ?? p.data.date.toLocaleDateString("fr-FR", { month: "long", year: "numeric" }),
+    types: Object.keys(types).filter((t) => p.data.tags.some((tag) => types[t].includes(tag))),
+  }));
+
+// On ne propose que les filtres qui trouvent au moins un projet
+const filtres = Object.keys(types).filter((t) => autres.some((p) => p.types.includes(t)));
 ---
-<Base pageTitle="Projets — Noah Gallouin">
-  <!-- Même principe que l'accueil : pas de carte, les projets sur le fond -->
-  <section class="page">
-    <a class="retour" href="/#projets"><span aria-hidden="true">←</span> Retour à l’accueil</a>
-    <h1 class="section-title">Tous mes projets</h1>
-    <div class="grid">
-      {projets.map((p, i) => <ProjetCard projet={p} numero={i + 1} />)}
+<Base pageTitle="Tous mes projets — Noah Gallouin">
+  <section aria-labelledby="page-titre">
+    <h1 id="page-titre" class="page-titre"><TitreTrace texte="Tous mes projets" /></h1>
+
+    <h2 class="visually-hidden">Projets mis en avant</h2>
+    <div class="devant">
+      {devant.map((p, i) => <div class={`place-${i % 4}`}><ProjetCard projet={p} taille={tailles[i % 4]} /></div>)}
     </div>
+  </section>
+
+  <section class="autres" aria-labelledby="autres-titre">
+    <h2 id="autres-titre" class="section-title">Et aussi</h2>
+
+    {/* Caché sans JavaScript : la liste complète reste alors affichée */}
+    <div id="filtres" class="filtres" role="group" aria-label="Filtrer la liste par type" hidden>
+      {["Tout", ...filtres].map((f, i) => (
+        <button type="button" data-type={i === 0 ? "" : f} aria-pressed={i === 0 ? "true" : "false"}>
+          <span class="vague">{f}</span>
+        </button>
+      ))}
+    </div>
+    <p id="filtres-annonce" class="visually-hidden" role="status"></p>
+
+    <ul class="liste">
+      {autres.map((p) => (
+        <li data-types={p.types.join("|")}>
+          <a href={`/projets/${p.id}`}>
+            <span class="liste-titre"><span class="vague">{fr(p.titre)}</span></span>
+            <span class="liste-infos">{fr(p.tags)}</span>
+            <span class="liste-quand">{fr(p.quand)}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
   </section>
 </Base>
 
+<script>
+  const filtres = document.getElementById("filtres");
+  const annonce = document.getElementById("filtres-annonce");
+  const boutons = [...document.querySelectorAll<HTMLButtonElement>("#filtres button")];
+  const lignes = [...document.querySelectorAll<HTMLLIElement>(".liste li")];
+
+  if (filtres) filtres.hidden = false;
+
+  boutons.forEach((bouton) =>
+    bouton.addEventListener("click", () => {
+      const type = bouton.dataset.type ?? "";
+      boutons.forEach((b) => b.setAttribute("aria-pressed", String(b === bouton)));
+      lignes.forEach((l) => {
+        l.hidden = type !== "" && !(l.dataset.types ?? "").split("|").includes(type);
+      });
+      // Lu par les lecteurs d'écran : « 5 projets affichés »
+      const n = lignes.filter((l) => !l.hidden).length;
+      if (annonce) annonce.textContent = n > 1 ? `${n} projets affichés` : `${n} projet affiché`;
+    })
+  );
+</script>
+
 <style>
-  .page { display: flex; flex-direction: column; gap: 32px; }
-  .retour { align-self: flex-start; font-weight: 600; color: var(--accent-text); text-decoration: none; }
-  .retour:hover { text-decoration: underline; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 56px 40px; }
+  /* Le titre mesure 9 fois sa taille en largeur : il tient toujours sur une ligne */
+  .page-titre { padding-top: 32px; font-size: min(calc((100vw - 40px) / 9.4), 104px); line-height: 1; }
+
+  /* 12 colonnes, dont une laissée vide entre les deux projets d'une ligne */
+  .devant {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 120px 24px;
+    margin-top: 96px;
+  }
+  .place-0 { grid-column: 1 / 8; }
+  .place-1 { grid-column: 9 / 13; margin-top: 96px; }
+  .place-2 { grid-column: 1 / 5; margin-top: 96px; }
+  .place-3 { grid-column: 6 / 13; }
+
+  /* --- La liste compacte --- */
+  .filtres { display: flex; flex-wrap: wrap; gap: 4px 32px; margin-top: 32px; }
+  .filtres[hidden] { display: none; }
+  .filtres button {
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: 19px;
+    color: var(--muted);
+  }
+  .filtres button:hover,
+  .filtres button[aria-pressed="true"] { color: var(--titre); }
+  .filtres button[aria-pressed="true"] { font-weight: 600; }
+
+  .liste { margin: 32px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+  .liste li { border-bottom: 1px solid var(--line); }
+  .liste a {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 5fr) minmax(0, 4fr);
+    gap: 4px 24px;
+    align-items: baseline;
+    padding: 18px 0;
+    text-decoration: none;
+  }
+  .liste-titre { font-size: 22px; font-weight: 700; font-style: italic; line-height: 1.25; }
+  .liste a:hover .liste-titre { color: var(--titre); }
+  .liste-infos, .liste-quand { color: var(--muted); }
+  .liste-quand { text-align: right; }
+
+  @media (max-width: 760px) {
+    .page-titre { padding-top: 20px; }
+    .devant { grid-template-columns: minmax(0, 1fr); gap: 64px; margin-top: 56px; }
+    .devant > div { grid-column: auto; margin-top: 0; }
+    .filtres { gap: 0 24px; }
+    .liste a { grid-template-columns: minmax(0, 1fr); padding: 16px 0; }
+    .liste-quand { text-align: left; }
+  }
 </style>

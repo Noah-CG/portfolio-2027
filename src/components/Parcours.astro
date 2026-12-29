@@ -3,19 +3,17 @@ import ParcoursItem from "./ParcoursItem.astro";
 import { experiences, formations, langues } from "../data/parcours";
 import { fr } from "../utils/typo";
 ---
-<!-- Parcours garde une carte : c'est la section la plus longue à lire,
-     le fond uni repose les yeux. C'est la seule grande carte blanche du site. -->
-<section id="parcours" class="card parcours" aria-labelledby="parcours-titre">
-  <!-- Colonne de gauche : reste visible pendant qu'on lit la frise (sticky) -->
+<section id="parcours" class="parcours" aria-labelledby="parcours-titre">
+  {/* Colonne de gauche : reste visible pendant qu'on lit la frise (sticky) */}
   <div class="parcours-intro">
     <h2 id="parcours-titre" class="section-title">Expérience &amp; formation</h2>
     <p class="parcours-text">
-      En septembre 2026, j’entre en 3ᵉ&nbsp;année de BUT MMI à l’IUT d’Elbeuf. Je dessine des
-      interfaces sur Figma et je les code moi-même&nbsp;: pendant mes 3&nbsp;mois de stage chez
-      CikLab, j’ai refait toute leur interface. Je cherche un stage où faire les deux.
+      Je suis en 3ᵉ&nbsp;année de BUT MMI à l’IUT d’Elbeuf. Je dessine des interfaces sur Figma
+      et je les code moi-même&nbsp;: pendant mes 3&nbsp;mois de stage chez CikLab, j’ai surtout
+      refait la page Analyses, et réimaginé d’autres pages. Je cherche un stage où faire les deux.
     </p>
 
-    <!-- Langues : une simple liste en texte, plus de pilules -->
+    {/* Langues : une simple liste en texte, plus de pilules */}
     <div class="langues">
       <h3 class="langues-title">Langues</h3>
       <ul class="langues-list">
@@ -24,9 +22,9 @@ import { fr } from "../utils/typo";
     </div>
   </div>
 
-  <!-- Colonne de droite : un switch pour passer des expériences à la formation.
+  {/* Colonne de droite : un switch pour passer des expériences à la formation.
        role="tablist" / "tab" / "tabpanel" : les lecteurs d'écran annoncent
-       « onglet 1 sur 2, sélectionné ». -->
+       « onglet 1 sur 2, sélectionné ». */}
   <div class="parcours-frise">
     <div class="switch" role="tablist" aria-label="Afficher mon parcours">
       <button type="button" role="tab" id="tab-xp" aria-controls="panel-xp" aria-selected="true">
@@ -37,12 +35,14 @@ import { fr } from "../utils/typo";
       </button>
     </div>
 
+    <div class="parcours-panneaux">
     <ul id="panel-xp" role="tabpanel" aria-labelledby="tab-xp" class="parcours-list" tabindex="0">
       {experiences.map((e) => <ParcoursItem etape={e} />)}
     </ul>
     <ul id="panel-edu" role="tabpanel" aria-labelledby="tab-edu" class="parcours-list" tabindex="0" hidden>
       {formations.map((f) => <ParcoursItem etape={f} />)}
     </ul>
+    </div>
   </div>
 </section>
 
@@ -51,14 +51,42 @@ import { fr } from "../utils/typo";
   // sont de vrais <button>) affiche le bon panneau.
   // Au clavier, les flèches ← → passent d'un onglet à l'autre.
   const onglets = Array.from(document.querySelectorAll<HTMLButtonElement>('.parcours [role="tab"]'));
+  const cadre = document.querySelector<HTMLElement>(".parcours-panneaux");
+  const calme = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const courbe = "cubic-bezier(0.16, 1, 0.3, 1)"; // la même que --ease-out
+
+  const panneauDe = (onglet: HTMLButtonElement) =>
+    document.getElementById(onglet.getAttribute("aria-controls") ?? "");
 
   function choisir(onglet: HTMLButtonElement) {
+    if (onglet.getAttribute("aria-selected") === "true") return;
+    const avant = cadre?.offsetHeight ?? 0;
+
     onglets.forEach((o) => {
       const actif = o === onglet;
-      o.setAttribute("aria-selected", String(actif));
+      o.setAttribute("aria-selected", String(actif)); // fait glisser le fond bleu (voir le CSS)
       o.tabIndex = actif ? 0 : -1; // seul l'onglet actif est atteint avec Tab
-      const panneau = document.getElementById(o.getAttribute("aria-controls") ?? "");
+      const panneau = panneauDe(o);
       if (panneau) panneau.hidden = !actif;
+    });
+
+    const panneau = panneauDe(onglet);
+    if (!cadre || !panneau || calme.matches) return;
+
+    // 1. La hauteur s'ajuste en douceur : la suite de la page ne saute pas
+    cadre.getAnimations().forEach((a) => a.cancel());
+    cadre.animate(
+      [{ height: `${avant}px` }, { height: `${cadre.offsetHeight}px` }],
+      { duration: 500, easing: courbe }
+    );
+    // 2. Les lignes arrivent l'une après l'autre, du côté où va le fond bleu
+    const sens = onglets.indexOf(onglet) === 0 ? -1 : 1;
+    [...panneau.children].forEach((ligne, i) => {
+      ligne.getAnimations().forEach((a) => a.cancel());
+      ligne.animate(
+        [{ opacity: 0, transform: `translateX(${sens * 40}px)` }, { opacity: 1, transform: "none" }],
+        { duration: 450, delay: i * 45, easing: courbe, fill: "backwards" }
+      );
     });
   }
 
@@ -78,7 +106,7 @@ import { fr } from "../utils/typo";
   .parcours {
     display: grid;
     grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr);
-    gap: 48px 72px;
+    gap: 56px 96px;
     align-items: start;
   }
 
@@ -87,22 +115,21 @@ import { fr } from "../utils/typo";
     top: 110px;
     display: flex;
     flex-direction: column;
-    gap: 24px;
+    gap: 36px;
   }
-  .parcours-text { font-size: 16px; line-height: 1.7; color: var(--muted); }
+  .parcours-text { line-height: 1.6; }
 
   .langues { display: flex; flex-direction: column; gap: 8px; }
-  .langues-title { font-size: 15px; font-weight: 600; }
-  .langues-list { margin: 0; padding: 0; list-style: none; font-size: 15px; color: var(--muted); }
+  .langues-title { font-size: 26px; font-weight: 600; line-height: 1.2; color: var(--titre); }
+  .langues-list { margin: 0; padding: 0; list-style: none; }
   .langues-list li { padding: 2px 0; }
 
-  .parcours-frise { display: flex; flex-direction: column; gap: 12px; }
+  .parcours-frise { display: flex; flex-direction: column; gap: 48px; }
 
   /* --- Le switch ---
-     Un rail gris clair, le bouton actif prend la couleur du texte (--ink) :
-     bleu nuit en mode clair, clair en mode sombre (la variable s'inverse).
-     Angles de 12px (et non 999px) : ce n'est pas une pilule. */
+     Le bouton actif prend le bleu du CV, en clair comme en sombre. */
   .switch {
+    position: relative;
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 4px;
@@ -111,7 +138,21 @@ import { fr } from "../utils/typo";
     background: var(--bg);
     border: 1px solid var(--line);
   }
+  /* Le fond bleu : un seul bloc qui glisse d'un bouton à l'autre */
+  .switch::before {
+    content: "";
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: 4px;
+    width: calc(50% - 6px);
+    border-radius: 10px;
+    background: var(--bleu);
+    transition: transform 0.45s var(--ease-out);
+  }
+  .switch:has(#tab-edu[aria-selected="true"])::before { transform: translateX(calc(100% + 4px)); }
   .switch button {
+    position: relative; /* le texte passe au-dessus du fond bleu */
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -122,13 +163,16 @@ import { fr } from "../utils/typo";
     background: transparent;
     color: var(--muted);
     font-weight: 600;
-    font-size: 15px;
-    transition: background-color 0.25s var(--ease-out), color 0.25s var(--ease-out);
+    font-size: 18px;
+    transition: color 0.25s var(--ease-out);
   }
-  .switch button:hover { color: var(--ink); }
-  .switch button[aria-selected="true"] { background: var(--ink); color: var(--surface); }
+  .switch button:not([aria-selected="true"]):hover { color: var(--titre); }
+  .switch button[aria-selected="true"] { color: #FFFFFF; }
 
-  .parcours-list { margin: 0; padding: 0; list-style: none; }
+  /* overflow: clip coupe le glissement sans créer de barre de défilement */
+  .parcours-panneaux { overflow: clip; overflow-clip-margin: 8px; }
+  .parcours-list { display: grid; gap: 48px; margin: 0; padding: 0; list-style: none; }
+  .parcours-list[hidden] { display: none; }
   .parcours-list:focus-visible { outline-offset: 6px; border-radius: 4px; }
 
   @media (max-width: 860px) {

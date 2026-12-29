@@ -1,4 +1,6 @@
 ---
+import TitreTrace from "./TitreTrace.astro";
+
 const annee = new Date().getFullYear();
 
 // Les moyens de contact : modifie-les ici, la liste se met à jour toute seule.
@@ -12,8 +14,8 @@ const moyens = [
   },
   {
     label: "Téléphone",
-    valeur: "07\u00A083\u00A078\u00A076\u00A042",
-    href: "tel:+33783787642",
+    valeur: "07\u00A083\u00A078\u00A046\u00A042",
+    href: "tel:+33783784642",
   },
   {
     label: "LinkedIn",
@@ -31,13 +33,15 @@ const moyens = [
 ---
 <footer id="contact" class="contact" aria-labelledby="contact-titre">
   <div class="contact-grid">
-    <!-- ===== Gauche : l'accroche et le CV ===== -->
+    {/* ===== Gauche : l'accroche et le CV ===== */}
     <div class="contact-intro">
-      <!-- &#8239; = espace fine insécable : le « ? » ne part jamais seul à la ligne -->
-      <h2 id="contact-titre" class="contact-title">On travaille ensemble&#8239;?</h2>
+      <h2 id="contact-titre" class="contact-title">
+        <TitreTrace texte="Travaillons" />{" "}
+        <TitreTrace texte="ensemble" />
+      </h2>
       <p class="contact-text">
         Je cherche un <strong>stage</strong> dans le web.
-        Le plus simple pour me joindre&#8239;: un e-mail.
+        Le plus simple pour me joindre&#8239;: un&nbsp;e-mail.
       </p>
       <a class="contact-cv" href="/CV.pdf" download="CV-NoahCG.pdf">
         <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -48,7 +52,7 @@ const moyens = [
       </a>
     </div>
 
-    <!-- ===== Droite : un moyen de contact par ligne ===== -->
+    {/* ===== Droite : un moyen de contact par ligne ===== */}
     <ul class="contact-list">
       {moyens.map((m) => (
         <li class="contact-row">
@@ -80,7 +84,7 @@ const moyens = [
     </ul>
   </div>
 
-  <!-- Message lu par les lecteurs d'écran quand l'adresse est copiée -->
+  {/* Message lu par les lecteurs d'écran quand l'adresse est copiée */}
   <p class="visually-hidden" role="status" aria-live="polite" id="contact-annonce"></p>
 
   <p class="contact-copyright">© {annee} Noah Christophe Gallouin · Le Petit-Quevilly (76)</p>
@@ -116,21 +120,21 @@ const moyens = [
      Variables locales : en mode sombre, --ink devient clair, donc on
      inverse pour que le bloc reste sombre et lisible. */
   .contact {
-    --c-bg: var(--ink);
-    --c-fg: var(--surface);
+    --c-bg: #2E3352; /* le bleu du CV, un peu plus foncé : l'orange y est lisible */
+    --c-fg: #FFFFFF;
     --c-accent: var(--accent);
 
     display: flex;
     flex-direction: column;
-    gap: 48px;
-    margin-top: 104px;
-    padding: 64px 56px 32px;
-    border-radius: var(--radius-lg);
+    gap: 64px;
+    margin-top: 144px;
+    padding: 80px 72px 40px;
+    border-radius: 32px;
     background: var(--c-bg);
     color: var(--c-fg);
   }
   :global([data-theme="dark"]) .contact {
-    --c-bg: var(--surface);
+    --c-bg: #1E2340;
     --c-fg: var(--ink);
     border: 1px solid var(--line);
   }
@@ -145,12 +149,10 @@ const moyens = [
   /* --- Gauche --- */
   .contact-intro { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; }
   .contact-title {
-    font-family: var(--font-display);
-    font-weight: 900;
-    font-size: clamp(38px, 5.4vw, 64px);
+    display: grid;
+    gap: 0.12em;
+    font-size: clamp(38px, 5vw, 66px);
     line-height: 1;
-    letter-spacing: -0.01em;
-    color: var(--c-accent);
   }
   .contact-text { font-size: 18px; line-height: 1.6; opacity: 0.85; max-width: 26em; }
   .contact-text strong { font-weight: 600; }
@@ -161,9 +163,9 @@ const moyens = [
     height: 52px;
     margin-top: 8px;
     padding: 0 24px;
-    border-radius: 14px;
-    background: var(--accent);
-    color: var(--on-accent);
+    border-radius: 16px;
+    background: #FFFFFF;
+    color: #2E3352;
     font-weight: 600;
     text-decoration: none;
     white-space: nowrap;
@@ -221,11 +223,11 @@ const moyens = [
 
   .contact-copyright { font-size: 14px; opacity: 0.7; }
 
-  @media (max-width: 860px) {
+  @media (max-width: 1080px) {
     .contact-grid { grid-template-columns: minmax(0, 1fr); }
   }
   @media (max-width: 640px) {
-    .contact { margin-top: 72px; padding: 40px 22px 24px; gap: 36px; }
+    .contact { margin-top: 88px; padding: 48px 24px 28px; gap: 44px; border-radius: 26px; }
     /* Le libellé passe au-dessus de la valeur */
     .contact-row { grid-template-columns: minmax(0, 1fr) auto; }
     .contact-label { grid-column: 1 / -1; }

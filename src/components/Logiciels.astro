@@ -1,86 +1,51 @@
 ---
 import { logiciels, categories } from "../data/logiciels";
 
-// On regroupe les outils par catégorie : { crea: [...], web: [...] }
+// On regroupe les outils par catégorie : { web: [...], crea: [...] }
 const groupes = (Object.keys(categories) as (keyof typeof categories)[]).map((cat) => ({
-  cat,
   label: categories[cat],
   outils: logiciels.filter((l) => l.cat === cat),
 }));
 ---
-<!-- Logiciels est posé directement sur le fond : pas de carte, pas de tuiles.
-     Les noms deviennent une liste typographique, comme un index de livre. -->
 <section id="logiciels" class="logiciels" aria-labelledby="logiciels-titre">
-  <h2 id="logiciels-titre" class="section-title logiciels-titre">
-    Les outils avec lesquels je travaille
-  </h2>
+  <h2 id="logiciels-titre" class="section-title">Les outils avec lesquels je travaille</h2>
 
-  <dl class="index">
+  <div class="groupes">
     {groupes.map((g) => (
-      <div class="ligne">
-        <dt class="ligne-cat">{g.label}</dt>
-        <dd class="ligne-outils">
-          <ul>
-            {g.outils.map((o) => <li>{o.nom}</li>)}
-          </ul>
-        </dd>
+      <div>
+        <h3 class="groupe-titre">{g.label}</h3>
+        <ul>{g.outils.map((o) => <li>{o.nom}</li>)}</ul>
       </div>
     ))}
-  </dl>
+  </div>
 </section>
 
 <style>
-  /* Mise en page différente des autres sections : titre à gauche,
-     liste à droite, alignés sur leur première ligne */
+  /* Les mêmes colonnes que le parcours : tout s'aligne d'une section à l'autre */
   .logiciels {
     display: grid;
     grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr);
-    gap: 32px 72px;
+    gap: 40px 96px;
     align-items: start;
   }
-  .logiciels-titre { max-width: 12ch; }
+  .logiciels .section-title { max-width: 9em; }
 
-  .index { margin: 0; }
-  .ligne {
-    display: grid;
-    grid-template-columns: 88px minmax(0, 1fr);
-    gap: 16px;
-    padding: 20px 0;
-    border-top: 1px solid var(--line);
-  }
-  .ligne:last-child { border-bottom: 1px solid var(--line); }
-  .ligne-cat {
-    padding-top: 6px;
-    font-size: 15px;
-    font-weight: 600;
-    color: var(--muted);
-  }
-  .ligne-outils { margin: 0; }
-  .ligne-outils ul {
+  .groupes { display: grid; gap: 56px; }
+  .groupe-titre { font-size: 24px; font-weight: 700; font-style: italic; line-height: 1.25; }
+  ul {
     display: flex;
     flex-wrap: wrap;
-    margin: 0;
+    margin: 12px 0 0;
     padding: 0;
     list-style: none;
-    font-size: clamp(22px, 2.6vw, 30px);
-    font-weight: 500;
-    line-height: 1.4;
-    letter-spacing: -0.01em;
+    font-size: clamp(22px, 2.4vw, 30px);
+    line-height: 1.5;
   }
-  /* Une barre oblique orange entre chaque outil (pas après le dernier) */
-  .ligne-outils li:not(:last-child)::after {
-    content: "/";
-    margin: 0 0.4em;
-    font-weight: 300;
-    color: var(--accent-text);
-  }
+  /* Une barre oblique entre chaque outil, comme sur le CV (pas après le dernier) */
+  li:not(:last-child)::after { content: "/" / ""; margin: 0 0.4em; color: var(--titre); }
 
   @media (max-width: 860px) {
     .logiciels { grid-template-columns: minmax(0, 1fr); }
-    .logiciels-titre { max-width: none; }
-  }
-  @media (max-width: 480px) {
-    .ligne { grid-template-columns: minmax(0, 1fr); gap: 6px; }
-    .ligne-cat { padding-top: 0; }
+    .logiciels .section-title { max-width: none; }
   }
 </style>

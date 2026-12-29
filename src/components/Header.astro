@@ -3,29 +3,25 @@
 // depuis les pages de projet.
 const liens = [
   { href: "/#accueil", label: "Accueil" },
-  { href: "/#parcours", label: "Parcours" },
   { href: "/#projets", label: "Projets" },
+  { href: "/#parcours", label: "Parcours" },
   { href: "/#contact", label: "Contact" },
 ];
+// Sur la page « Tous mes projets » et les fiches, « Projets » est souligné
+const dansProjets = Astro.url.pathname.startsWith("/projets");
 ---
 <header class="header">
-  <!-- Signature : même contraste gras / italique fin que le nom du CV -->
-  <a class="signature" href="/" aria-label="Noah Christophe Gallouin, retour à l’accueil">
-    <span class="signature-bold">Noah</span>{" "}
-    <span class="signature-thin">Gallouin</span>
-  </a>
-
   <nav aria-label="Navigation principale">
-    {liens.map((lien) => <a href={lien.href}>{lien.label}</a>)}
+    {liens.map((lien) => <a class="vague" href={lien.href} aria-current={dansProjets && lien.label === "Projets" ? "true" : undefined}>{lien.label}</a>)}
   </nav>
 
   <button id="theme-toggle" class="theme-btn" type="button" aria-label="Passer en mode sombre">
-    <!-- Lune : visible en mode clair -->
+    {/* Lune : visible en mode clair */}
     <svg class="icon-moon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"
       fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
     </svg>
-    <!-- Soleil : visible en mode sombre -->
+    {/* Soleil : visible en mode sombre */}
     <svg class="icon-sun" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"
       fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <circle cx="12" cy="12" r="4" />
@@ -73,7 +69,8 @@ const liens = [
     { rootMargin: "-30% 0px -65% 0px" }
   );
 
-  parId.forEach((_, id) => {
+  // Seulement sur l'accueil : ailleurs, le lien souligné ne change pas
+  if (location.pathname === "/") parId.forEach((_, id) => {
     const section = document.getElementById(id);
     if (section) observer.observe(section);
   });
@@ -85,7 +82,7 @@ const liens = [
     top: 0;
     z-index: 10;
     display: grid;
-    grid-template-columns: 1fr auto 1fr;
+    grid-template-columns: 1fr auto; /* menu à gauche, thème à droite */
     align-items: center;
     gap: 16px;
     padding: 14px 0;
@@ -96,85 +93,41 @@ const liens = [
     background-attachment: fixed;
   }
 
-  /* --- Signature à gauche --- */
-  .signature {
-    justify-self: start;
-    font-size: 20px;
-    line-height: 1;
-    text-decoration: none;
-    letter-spacing: -0.01em;
-  }
-  .signature-bold { font-weight: 700; }
-  .signature-thin { font-weight: 300; font-style: italic; }
-
-  /* --- Menu : de simples liens texte, plus de pilule --- */
-  nav {
-    display: flex;
-    gap: 32px;
-  }
+  /* --- Menu : de simples liens texte --- */
+  nav { display: flex; gap: 40px; }
   nav a {
-    position: relative;
     padding: 10px 0; /* zone cliquable confortable sans fond visible */
+    font-size: 18px;
+    color: var(--ink);
     text-decoration: none;
-    font-size: 15px;
-    font-weight: 500;
-    color: var(--muted);
-    transition: color 0.2s var(--ease-out);
   }
   nav a:hover,
-  nav a[aria-current] { color: var(--ink); }
+  nav a[aria-current] { color: var(--titre); }
 
-  /* Trait orange "dessiné à la main" sous le lien actif.
-     L'image SVG sert de pochoir (mask) : sa couleur n'a pas d'importance,
-     c'est background-color qui colore le trait → il suit le thème. */
-  nav a::after {
-    content: "";
-    position: absolute;
-    left: -4px;
-    right: -4px;
-    bottom: 2px;
-    height: 7px;
-    background-color: var(--accent);
-    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 8' preserveAspectRatio='none'%3E%3Cpath d='M2 5.5C20 2.5 38 6 55 3.8S85 2.4 98 4.6' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
-    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 8' preserveAspectRatio='none'%3E%3Cpath d='M2 5.5C20 2.5 38 6 55 3.8S85 2.4 98 4.6' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
-    /* Le trait "se dessine" de gauche à droite */
-    clip-path: inset(0 100% 0 0);
-    transition: clip-path 0.35s var(--ease-out);
-  }
-  nav a[aria-current]::after { clip-path: inset(0 0 0 0); }
+  /* La vague orange : voir .vague dans global.css */
 
-  /* --- Bouton thème --- */
+  /* --- Bouton thème : l'icône seule --- */
   .theme-btn {
     justify-self: end;
     display: grid;
     place-items: center;
     width: 44px;
     height: 44px;
-    border-radius: 50%;
-    border: 1px solid var(--line);
-    background: var(--surface);
-    color: var(--ink);
-    transition: border-color 0.2s var(--ease-out);
+    margin-right: -12px; /* l'icône s'aligne sur le bord de la page */
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--titre);
   }
-  .theme-btn:hover { border-color: var(--accent); }
 
   .icon-sun { display: none; }
   :global([data-theme="dark"]) .icon-sun { display: block; }
   :global([data-theme="dark"]) .icon-moon { display: none; }
 
-  /* Mobile : signature + bouton en haut, menu sur une ligne dessous */
+  /* Mobile : tout tient sur une seule ligne */
   @media (max-width: 760px) {
-    .header {
-      grid-template-columns: 1fr auto;
-      row-gap: 4px;
-      padding: 10px 0 6px;
-    }
-    nav {
-      grid-column: 1 / -1;
-      grid-row: 2;
-      justify-content: space-between;
-      gap: 12px;
-    }
-    nav a { font-size: 14px; }
+    .header { gap: 12px; padding: 8px 0; }
+    nav { justify-content: space-between; gap: 10px; }
+    nav a { font-size: 17px; }
   }
 </style>

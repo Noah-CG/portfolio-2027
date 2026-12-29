@@ -1,39 +1,36 @@
-/* ===== Couleurs : mode clair ===== */
+/* ===== Couleurs : mode clair =====
+   Les deux couleurs du CV : l'orange #F46036 et le bleu #414770, sur fond blanc à points. */
 :root {
   color-scheme: light; /* barres de défilement et champs en clair */
-  --bg: #FAFAFB;
-  --surface: #FFFFFF;
-  --ink: #2E3352;
-  --muted: #5B6075;
-  --line: #E3E4EA;
-  --accent: #EE6A3C;
-  --accent-text: #C2451A;
-  --on-accent: #1F2238;
-  --soft: #FDEBE3;
-  --dot: #D9DBE3;
+  --bg: #FFFFFF;
+  --ink: #1D1D22;         /* texte courant, presque noir */
+  --muted: #55586A;       /* texte secondaire */
+  --titre: #414770;       /* titres, métier, icônes, liens */
+  --bleu: #414770;        /* le bleu du CV, identique dans les deux modes */
+  --on-titre: #FFFFFF;    /* texte posé sur un fond --titre */
+  --line: #DCDDE6;
+  --accent: #F46036;      /* GRANDS TITRES SEULEMENT : 3,2:1 sur blanc */
+  --on-accent: #1D1D22;
+  --dot: #D9DBE3;         /* les points du fond, comme sur le CV */
 
-  --radius-lg: 28px;
-  --radius-md: 18px;
-  --radius-sm: 12px;
-  --font-body: "Poppins", system-ui, sans-serif;
-  --font-display: "Fraunces Variable", Georgia, serif;
+  --radius-sm: 3px;
+  --font-body: var(--font-author), system-ui, sans-serif;
 
   /* Courbe "qui freine en arrivant" : utilisée par les rares transitions */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* ===== Couleurs : mode sombre ===== */
+/* ===== Couleurs : mode sombre =====
+   Même mise en page, fond bleu nuit. L'orange ne change pas. */
 [data-theme="dark"] {
   color-scheme: dark;
-  --bg: #171A28;
-  --surface: #21253A;
-  --ink: #EEF0F7;
-  --muted: #A9AEC4;
-  --line: #343953;
-  --accent: #FF7A4D;
-  --accent-text: #FF8E66;
-  --on-accent: #1A1C2C;
-  --soft: #3A2A2C;
+  --bg: #14172B;
+  --ink: #ECEDF5;
+  --muted: #AEB2CB;
+  --titre: #BCC2EC;
+  --on-titre: #14172B;
+  --line: #343955;
+  --on-accent: #14172B;
   --dot: #2B3048;
 }
 
@@ -48,6 +45,7 @@ body {
   background-image: radial-gradient(var(--dot) 1px, transparent 1px);
   background-size: 22px 22px;
   background-attachment: fixed; /* les points restent alignés avec ceux du header */
+  font-size: 18px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
@@ -62,33 +60,37 @@ a { color: inherit; text-underline-offset: 0.2em; }
 
 /* ===== Surfaces du navigateur ===== */
 /* Texte sélectionné à la souris : aux couleurs de l'accent */
-::selection { background: var(--accent); color: var(--on-accent); }
+::selection { background: var(--titre); color: var(--on-titre); }
 
 /* ===== Classes utilitaires ===== */
-.container { max-width: 1160px; margin: 0 auto; padding: 24px; display: flex; flex-direction: column; gap: 32px; }
-/* La carte blanche n'est plus la règle : seules certaines sections l'utilisent */
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 56px 48px; }
-.section-title { font-size: 38px; font-weight: 700; letter-spacing: -.02em; line-height: 1.12; }
-/* accent-text plutôt qu'accent : l'orange vif n'est pas assez contrasté sur fond clair */
-.display { font-family: var(--font-display); font-weight: 900; color: var(--accent-text); }
+.container { max-width: 1320px; margin: 0 auto; padding: 24px 40px; display: flex; flex-direction: column; gap: 32px; }
+/* Titres de section : Author semi-gras, bleu, comme sur le CV */
+.section-title { font-size: clamp(32px, 3.2vw, 44px); font-weight: 600; line-height: 1.1; color: var(--titre); }
 
-/* Numéros éditoriaux (01, 02, 03) en Fraunces */
-.num {
-  font-family: var(--font-display);
-  font-weight: 900;
-  font-variant-numeric: lining-nums tabular-nums;
-  line-height: 1;
-  color: var(--accent-text);
+/* Vague orange "dessinée à la main" sous un lien : au survol, au clavier et
+   sur la page en cours. L'image SVG sert de pochoir (mask) : c'est
+   background-color qui colore le trait, il suit donc le thème. */
+.vague { position: relative; display: inline-block; }
+.vague::after {
+  --trait: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 8' preserveAspectRatio='none'%3E%3Cpath d='M2 5.5C20 2.5 38 6 55 3.8S85 2.4 98 4.6' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E");
+  content: "";
+  position: absolute;
+  left: -4px;
+  right: -4px;
+  bottom: 2px;
+  height: 7px;
+  background-color: var(--accent);
+  -webkit-mask: var(--trait) center / 100% 100% no-repeat;
+  mask: var(--trait) center / 100% 100% no-repeat;
+  /* Le trait "se dessine" de gauche à droite */
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 0.35s var(--ease-out);
 }
-
-/* Pilule : réservée aux tags de projets, nulle part ailleurs */
-.pill {
-  display: inline-flex; align-items: center;
-  padding: 4px 12px; border-radius: 999px;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  font-size: 13px; font-weight: 500;
-}
+/* Hors du menu, les liens n'ont pas de marge : la vague passe dessous */
+:not(nav) > .vague::after { bottom: -0.22em; height: max(7px, 0.24em); }
+.vague:is(:hover, :focus-visible, [aria-current])::after,
+a:is(:hover, :focus-visible) .vague::after,
+button:is(:hover, :focus-visible, [aria-pressed="true"]) > .vague::after { clip-path: inset(0); }
 
 /* Texte lu par les lecteurs d'écran mais invisible à l'écran */
 .visually-hidden {
@@ -101,15 +103,13 @@ a { color: inherit; text-underline-offset: 0.2em; }
 }
 
 @media (max-width: 640px) {
-  .container { padding: 16px; }
-  .card { padding: 32px 20px; }
-  .section-title { font-size: 30px; }
+  .container { padding: 12px 20px; }
 }
 
 /* ===== Accessibilité ===== */
 /* Contour visible quand on navigue au clavier (Tab).
-   accent-text : assez contrasté (≥ 3:1) sur le fond, dans les deux thèmes */
-:focus-visible { outline: 3px solid var(--accent-text); outline-offset: 3px; }
+   --titre : assez contrasté (≥ 3:1) sur le fond, dans les deux thèmes */
+:focus-visible { outline: 3px solid var(--titre); outline-offset: 3px; }
 main:focus { outline: none; }
 /* Les ancres ne passent pas sous le header collant */
 section[id], footer[id] { scroll-margin-top: 110px; }
@@ -132,11 +132,10 @@ section[id], footer[id] { scroll-margin-top: 110px; }
 
 /* ===== Sections ===== */
 /* Plus d'espace entre les sections : sans cartes, c'est le vide qui sépare */
-main { display: flex; flex-direction: column; gap: 104px; padding-top: 24px; }
-.section-head { display: flex; flex-direction: column; gap: 16px; }
+main { display: flex; flex-direction: column; gap: 176px; padding-top: 32px; }
 
 @media (max-width: 640px) {
-  main { gap: 72px; padding-top: 8px; }
+  main { gap: 112px; padding-top: 8px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

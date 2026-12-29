@@ -1,0 +1,43 @@
+---
+import { Image } from "astro:assets";
+
+// TA PHOTO : dépose-la ici, src/assets/photo-noah.jpg (ou .jpeg, .png, .webp).
+// En portrait, au moins 1000 × 1250 px. Le code la détecte tout seul ;
+// en attendant, un cadre vide garde sa place, visible seulement chez toi
+// (npm run dev) : les visiteurs du site publié ne le voient pas.
+const photos = import.meta.glob<{ default: ImageMetadata }>(
+  "../assets/photo-noah.{jpg,jpeg,png,webp}",
+  { eager: true }
+);
+const photo = Object.values(photos)[0]?.default;
+---
+{photo ? (
+  <Image src={photo} alt="Portrait de Noah Christophe Gallouin" class="photo"
+    widths={[320, 640, 960]} sizes="(max-width: 760px) 240px, 440px" loading="eager" />
+) : import.meta.env.DEV && (
+  <div class="photo photo-vide"><span>Photo à venir</span></div>
+)}
+
+<style>
+  .photo {
+    display: block;
+    width: min(100%, 440px);
+    height: auto;
+    margin-left: auto;
+    aspect-ratio: 4 / 5;
+    border-radius: 24px;
+    object-fit: cover;
+  }
+  .photo-vide {
+    display: grid;
+    place-items: center;
+    border: 2px dashed var(--titre);
+    background: var(--bg);
+    font-size: 20px;
+    font-style: italic;
+    color: var(--titre);
+  }
+  @media (max-width: 760px) {
+    .photo { width: 240px; margin: 0; } /* la photo ne prend pas tout l'écran */
+  }
+</style>

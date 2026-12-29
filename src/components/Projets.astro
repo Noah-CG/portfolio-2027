@@ -2,69 +2,62 @@
 import { getCollection } from "astro:content";
 import ProjetCard from "./ProjetCard.astro";
 
-// Les 3 projets les plus récents (le premier = le plus récent)
+// Les 3 projets les plus récents, triés par le champ « date » de leur fichier .md.
+// Un nouveau projet apparaît donc ici tout seul, en grand à gauche.
 const projets = (await getCollection("projets"))
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
   .slice(0, 3);
 ---
-<!-- Carte blanche (classe .card de global.css) -->
-<section id="projets" class="card projets" aria-labelledby="projets-titre">
-  <div class="projets-head">
+<section id="projets" class="projets" aria-labelledby="projets-titre">
+  <div class="projets-tete">
     <h2 id="projets-titre" class="section-title">Mes projets récents</h2>
-    <!-- Simple lien texte, plus de pilule -->
-    <a class="voir-plus" href="/projets">
-      Voir tous mes projets <span aria-hidden="true">→</span>
-    </a>
+    <a class="tous" href="/projets"><span class="vague">Voir tous mes projets</span></a>
   </div>
 
-  <!-- Grille asymétrique : le plus récent en grand à gauche,
-       les deux autres plus petits à droite, décalés vers le bas -->
-  <div class="projets-grid">
+  {/* Le plus récent en grand à gauche, les deux autres à droite, décalés vers le bas */}
+  <div class="projets-grille">
     {projets.map((p, i) => (
-      <div class:list={["slot", `slot-${i + 1}`]}>
-        <ProjetCard projet={p} numero={i + 1} taille={i === 0 ? "grand" : "petit"} />
-      </div>
+      <div class={`place-${i + 1}`}><ProjetCard projet={p} taille={i === 0 ? "grand" : "petit"} /></div>
     ))}
   </div>
 </section>
 
 <style>
-  .projets { display: flex; flex-direction: column; gap: 40px; }
-  .projets-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 12px 24px;
-  }
-  .voir-plus {
-    font-weight: 600;
-    color: var(--accent-text);
-    text-decoration: none;
-  }
-  .voir-plus:hover { text-decoration: underline; }
+  .projets { display: flex; flex-direction: column; gap: 56px; }
 
-  .projets-grid {
+  .projets-grille {
     display: grid;
     grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
     grid-template-areas:
       "un deux"
       "un trois";
-    gap: 56px 48px;
+    gap: 96px 72px;
   }
   /* Le grand projet reste visible pendant qu'on fait défiler les deux autres */
-  .slot-1 { grid-area: un; align-self: start; position: sticky; top: 110px; }
-  .slot-2 { grid-area: deux; margin-top: 64px; } /* le décalage */
-  .slot-3 { grid-area: trois; }
+  .place-1 { grid-area: un; align-self: start; position: sticky; top: 110px; }
+  .place-2 { grid-area: deux; margin-top: 72px; }
+  .place-3 { grid-area: trois; }
 
-  /* Mobile : une colonne, plus de décalage */
+  .projets-tete {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px 32px;
+  }
+  .tous {
+    padding: 8px 0;
+    font-size: 21px;
+    font-weight: 700;
+    font-style: italic;
+    color: var(--titre);
+    text-decoration: none;
+  }
+
   @media (max-width: 760px) {
-    .projets-grid {
-      grid-template-columns: minmax(0, 1fr);
-      grid-template-areas: "un" "deux" "trois";
-      gap: 48px;
-    }
-    .slot-1 { position: static; }
-    .slot-2 { margin-top: 0; }
+    .projets { gap: 32px; }
+    .projets-grille { grid-template-columns: minmax(0, 1fr); grid-template-areas: "un" "deux" "trois"; gap: 64px; }
+    .place-1 { position: static; }
+    .place-2 { margin-top: 0; }
   }
 </style>

@@ -30,10 +30,10 @@ import { fr } from "../utils/typo";
   <div class="parcours-frise">
     <div class="switch" role="tablist" aria-label="Afficher mon parcours">
       <button type="button" role="tab" id="tab-xp" aria-controls="panel-xp" aria-selected="true">
-        Expériences <span class="switch-count">{experiences.length}</span>
+        Expériences
       </button>
       <button type="button" role="tab" id="tab-edu" aria-controls="panel-edu" aria-selected="false" tabindex="-1">
-        Formation <span class="switch-count">{formations.length}</span>
+        Formation
       </button>
     </div>
 
@@ -99,7 +99,8 @@ import { fr } from "../utils/typo";
   .parcours-frise { display: flex; flex-direction: column; gap: 12px; }
 
   /* --- Le switch ---
-     Un rail gris clair, le bouton actif est rempli d'orange.
+     Un rail gris clair, le bouton actif prend la couleur du texte (--ink) :
+     bleu nuit en mode clair, clair en mode sombre (la variable s'inverse).
      Angles de 12px (et non 999px) : ce n'est pas une pilule. */
   .switch {
     display: grid;
@@ -125,14 +126,7 @@ import { fr } from "../utils/typo";
     transition: background-color 0.25s var(--ease-out), color 0.25s var(--ease-out);
   }
   .switch button:hover { color: var(--ink); }
-  .switch button[aria-selected="true"] { background: var(--accent); color: var(--on-accent); }
-  /* Le nombre d'éléments, en Fraunces, discret à côté du libellé */
-  .switch-count {
-    font-family: var(--font-display);
-    font-weight: 900;
-    font-size: 17px;
-    line-height: 1;
-  }
+  .switch button[aria-selected="true"] { background: var(--ink); color: var(--surface); }
 
   .parcours-list { margin: 0; padding: 0; list-style: none; }
   .parcours-list:focus-visible { outline-offset: 6px; border-radius: 4px; }

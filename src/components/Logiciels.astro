@@ -1,103 +1,86 @@
 ---
 import { logiciels, categories } from "../data/logiciels";
 
-const filtres = [
-  { id: "all", label: "Tout" },
-  { id: "web", label: categories.web },
-  { id: "crea", label: categories.crea },
-];
+// On regroupe les outils par catégorie : { crea: [...], web: [...] }
+const groupes = (Object.keys(categories) as (keyof typeof categories)[]).map((cat) => ({
+  cat,
+  label: categories[cat],
+  outils: logiciels.filter((l) => l.cat === cat),
+}));
 ---
-<section id="logiciels" class="card logiciels">
-  <div class="logiciels-head">
-    <div class="section-head">
-      <p class="eyebrow">Logiciels</p>
-      <h2 class="section-title">Les outils avec lesquels je travaille</h2>
-    </div>
-    <div class="segmented filtres" role="group" aria-label="Filtrer par catégorie">
-      {filtres.map((f, i) => (
-        <button type="button" data-filter={f.id} aria-pressed={i === 0 ? "true" : "false"}>
-          {f.label}
-        </button>
-      ))}
-    </div>
-  </div>
+<!-- Logiciels est posé directement sur le fond : pas de carte, pas de tuiles.
+     Les noms deviennent une liste typographique, comme un index de livre. -->
+<section id="logiciels" class="logiciels" aria-labelledby="logiciels-titre">
+  <h2 id="logiciels-titre" class="section-title logiciels-titre">
+    Les outils avec lesquels je travaille
+  </h2>
 
-  <ul class="grid">
-    {logiciels.map((l) => (
-      <li class="tool" data-cat={l.cat}>
-        <!-- Emplacement du logo : en attendant, les initiales -->
-        <span class="tool-logo" aria-hidden="true">{l.nom.slice(0, 2)}</span>
-        <span class="tool-info">
-          <span class="tool-name">{l.nom}</span>
-          <span class="tool-cat">{categories[l.cat]}</span>
-        </span>
-      </li>
+  <dl class="index">
+    {groupes.map((g) => (
+      <div class="ligne">
+        <dt class="ligne-cat">{g.label}</dt>
+        <dd class="ligne-outils">
+          <ul>
+            {g.outils.map((o) => <li>{o.nom}</li>)}
+          </ul>
+        </dd>
+      </div>
     ))}
-  </ul>
+  </dl>
 </section>
 
-<script>
-  const boutons = document.querySelectorAll<HTMLButtonElement>(".filtres button");
-  const outils = document.querySelectorAll<HTMLElement>(".tool");
-
-  boutons.forEach((bouton) => {
-    bouton.addEventListener("click", () => {
-      const filtre = bouton.dataset.filter;
-      boutons.forEach((b) => b.setAttribute("aria-pressed", String(b === bouton)));
-      outils.forEach((outil) => {
-        outil.hidden = filtre !== "all" && outil.dataset.cat !== filtre;
-      });
-    });
-  });
-</script>
-
 <style>
-  .logiciels { display: flex; flex-direction: column; gap: 32px; }
-  .logiciels-head {
+  /* Mise en page différente des autres sections : titre à gauche,
+     liste à droite, alignés sur leur première ligne */
+  .logiciels {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr);
+    gap: 32px 72px;
+    align-items: start;
+  }
+  .logiciels-titre { max-width: 12ch; }
+
+  .index { margin: 0; }
+  .ligne {
+    display: grid;
+    grid-template-columns: 88px minmax(0, 1fr);
+    gap: 16px;
+    padding: 20px 0;
+    border-top: 1px solid var(--line);
+  }
+  .ligne:last-child { border-bottom: 1px solid var(--line); }
+  .ligne-cat {
+    padding-top: 6px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .ligne-outils { margin: 0; }
+  .ligne-outils ul {
     display: flex;
     flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 24px;
-  }
-  .filtres { flex: 0 1 320px; }
-
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-    gap: 16px;
     margin: 0;
     padding: 0;
     list-style: none;
+    font-size: clamp(22px, 2.6vw, 30px);
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: -0.01em;
   }
-  .tool {
-    display: flex;
-    flex-direction: column;
-    border-radius: var(--radius-md);
-    border: 1px solid var(--line);
-    background: var(--bg);
-    overflow: hidden;
-    transition: transform 0.18s, border-color 0.18s;
+  /* Une barre oblique orange entre chaque outil (pas après le dernier) */
+  .ligne-outils li:not(:last-child)::after {
+    content: "/";
+    margin: 0 0.4em;
+    font-weight: 300;
+    color: var(--accent-text);
   }
-  .tool:hover { transform: translateY(-4px); border-color: var(--accent); }
-  .tool[hidden] { display: none; }
 
-  .tool-logo {
-    display: grid;
-    place-items: center;
-    height: 112px;
-    font-family: var(--font-display);
-    font-weight: 900;
-    font-size: 30px;
-    color: var(--accent);
+  @media (max-width: 860px) {
+    .logiciels { grid-template-columns: minmax(0, 1fr); }
+    .logiciels-titre { max-width: none; }
   }
-  .tool-info {
-    display: flex;
-    flex-direction: column;
-    padding: 14px 16px;
-    border-top: 1px solid var(--line);
-    background: var(--surface);
+  @media (max-width: 480px) {
+    .ligne { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+    .ligne-cat { padding-top: 0; }
   }
-  .tool-name { font-size: 15px; font-weight: 600; }
-  .tool-cat { font-size: 13px; color: var(--muted); }
 </style>

@@ -2,6 +2,7 @@
 import { getCollection, render } from "astro:content";
 import { Image } from "astro:assets";
 import Base from "../../layouts/Base.astro";
+import { fr } from "../../utils/typo";
 
 // Astro crée une page par fichier .md de src/content/projets/
 export async function getStaticPaths() {
@@ -19,12 +20,13 @@ const dateLisible = date.toLocaleDateString("fr-FR", { month: "long", year: "num
 ---
 <Base pageTitle={`${titre} — Noah Gallouin`} description={description}>
   <article class="card projet">
-    <a class="retour" href="/#projets">← Retour aux projets</a>
+    <a class="retour" href="/#projets"><span aria-hidden="true">←</span> Retour aux projets</a>
 
     <header class="projet-head">
-      <p class="eyebrow">{dateLisible}</p>
-      <h1 class="projet-title">{titre}</h1>
-      <p class="projet-desc">{description}</p>
+      <!-- La date en simple texte : plus d'étiquette orange en majuscules -->
+      <p class="projet-date"><time datetime={date.toISOString().slice(0, 7)}>{dateLisible}</time></p>
+      <h1 class="projet-title">{fr(titre)}</h1>
+      <p class="projet-desc">{fr(description)}</p>
       <ul class="projet-tags">
         {tags.map((t) => <li class="pill">{t}</li>)}
       </ul>
@@ -48,8 +50,10 @@ const dateLisible = date.toLocaleDateString("fr-FR", { month: "long", year: "num
     font-weight: 900;
     font-size: clamp(40px, 6vw, 64px);
     line-height: 1.02;
-    color: var(--accent);
+    color: var(--accent-text); /* contraste suffisant sur fond blanc */
   }
+  .projet-date { font-size: 15px; color: var(--muted); }
+  .projet-date::first-letter { text-transform: uppercase; } /* « juin 2026 » → « Juin 2026 » */
   .projet-desc { font-size: 18px; line-height: 1.6; color: var(--muted); }
   .projet-tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
   .projet-cover { width: 100%; border-radius: var(--radius-md); }

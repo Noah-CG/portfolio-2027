@@ -2,46 +2,66 @@
 import { getCollection } from "astro:content";
 import ProjetCard from "./ProjetCard.astro";
 
-// Les 3 projets les plus récents
+// Les 3 projets les plus récents (le premier = le plus récent)
 const projets = (await getCollection("projets"))
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
   .slice(0, 3);
 ---
-<section id="projets" class="card projets">
-  <div class="section-head">
-    <p class="eyebrow">Projets</p>
-    <h2 class="section-title">Mes projets récents</h2>
+<section id="projets" class="projets" aria-labelledby="projets-titre">
+  <div class="projets-head">
+    <h2 id="projets-titre" class="section-title">Mes projets récents</h2>
+    <!-- Simple lien texte, plus de pilule -->
+    <a class="voir-plus" href="/projets">
+      Voir tous mes projets <span aria-hidden="true">→</span>
+    </a>
   </div>
 
+  <!-- Grille asymétrique : le plus récent en grand à gauche,
+       les deux autres plus petits à droite, décalés vers le bas -->
   <div class="projets-grid">
-    {projets.map((p) => <ProjetCard projet={p} />)}
+    {projets.map((p, i) => (
+      <div class:list={["slot", `slot-${i + 1}`]}>
+        <ProjetCard projet={p} numero={i + 1} taille={i === 0 ? "grand" : "petit"} />
+      </div>
+    ))}
   </div>
-
-  <a class="voir-plus" href="/projets">
-    Voir tous mes projets
-    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-      stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg>
-  </a>
 </section>
 
 <style>
-  .projets { display: flex; flex-direction: column; gap: 32px; }
-  .projets-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 24px;
+  .projets { display: flex; flex-direction: column; gap: 40px; }
+  .projets-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px 24px;
   }
   .voir-plus {
-    align-self: center;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 12px 20px;
-    border-radius: 999px;
-    border: 1px solid var(--line);
-    background: var(--surface);
     font-weight: 600;
+    color: var(--accent-text);
     text-decoration: none;
   }
-  .voir-plus:hover { border-color: var(--accent); color: var(--accent-text); }
+  .voir-plus:hover { text-decoration: underline; }
+
+  .projets-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    grid-template-areas:
+      "un deux"
+      "un trois";
+    gap: 56px 48px;
+  }
+  .slot-1 { grid-area: un; }
+  .slot-2 { grid-area: deux; margin-top: 96px; } /* le décalage */
+  .slot-3 { grid-area: trois; }
+
+  /* Mobile : une colonne, plus de décalage */
+  @media (max-width: 760px) {
+    .projets-grid {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: "un" "deux" "trois";
+      gap: 48px;
+    }
+    .slot-2 { margin-top: 0; }
+  }
 </style>

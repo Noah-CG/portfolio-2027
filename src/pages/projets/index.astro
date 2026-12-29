@@ -8,18 +8,19 @@ const projets = (await getCollection("projets")).sort(
 );
 ---
 <Base pageTitle="Projets — Noah Gallouin">
-  <section class="card page">
-    <div class="section-head">
-      <p class="eyebrow">Projets</p>
-      <h1 class="section-title">Tous mes projets</h1>
-    </div>
+  <!-- Même principe que l'accueil : pas de carte, les projets sur le fond -->
+  <section class="page">
+    <a class="retour" href="/#projets"><span aria-hidden="true">←</span> Retour à l’accueil</a>
+    <h1 class="section-title">Tous mes projets</h1>
     <div class="grid">
-      {projets.map((p) => <ProjetCard projet={p} />)}
+      {projets.map((p, i) => <ProjetCard projet={p} numero={i + 1} />)}
     </div>
   </section>
 </Base>
 
 <style>
   .page { display: flex; flex-direction: column; gap: 32px; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px; }
+  .retour { align-self: flex-start; font-weight: 600; color: var(--accent-text); text-decoration: none; }
+  .retour:hover { text-decoration: underline; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 56px 40px; }
 </style>

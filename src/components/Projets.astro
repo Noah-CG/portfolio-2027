@@ -1,31 +1,26 @@
 ---
-import { getEntry } from "astro:content";
+import { getCollection } from "astro:content";
 import ProjetCard from "./ProjetCard.astro";
-import { projetsAccueil } from "../data/projets";
 
-const projets = await Promise.all(
-  projetsAccueil.map(async (id) => {
-    const projet = await getEntry("projets", id);
-    if (!projet) throw new Error(`Projet « ${id} » introuvable dans src/content/projets/`);
-    return projet;
-  })
-);
-const [premier, ...autres] = projets;
-// Grand, petit, petit, grand : les tailles se croisent d'une ligne à l'autre
-const tailles = ["grand", "petit", "petit", "grand"] as const;
+// Les 3 projets les plus récents, triés par le champ « date » de leur fichier .md.
+// Un nouveau projet apparaît donc ici tout seul, en très grand.
+const [premier, ...autres] = (await getCollection("projets"))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 3);
 ---
 <section id="projets" class="projets" aria-labelledby="projets-titre">
-  <h2 id="projets-titre" class="section-title">Mes projets</h2>
+  <div class="projets-tete">
+    <h2 id="projets-titre" class="section-title">Mes projets récents</h2>
+    <a class="tous" href="/projets"><span class="vague">Voir tous mes projets</span></a>
+  </div>
 
   <ProjetCard projet={premier} taille="geant" />
 
   <div class="projets-suite">
     {autres.map((p, i) => (
-      <div class={`place-${i + 1}`}><ProjetCard projet={p} taille={tailles[i % 4]} /></div>
+      <div class={`place-${i + 1}`}><ProjetCard projet={p} taille={i === 0 ? "grand" : "petit"} /></div>
     ))}
   </div>
-
-  <a class="tous" href="/projets"><span class="vague">Voir tous mes projets</span></a>
 </section>
 
 <style>
@@ -40,14 +35,17 @@ const tailles = ["grand", "petit", "petit", "grand"] as const;
   }
   .place-1 { grid-column: 1 / 8; }
   .place-2 { grid-column: 9 / 13; margin-top: 120px; }
-  .place-3 { grid-column: 1 / 5; margin-top: 120px; }
-  .place-4 { grid-column: 6 / 13; }
 
+  .projets-tete {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px 32px;
+  }
   .tous {
-    align-self: flex-start;
-    margin-top: 40px;
     padding: 8px 0;
-    font-size: 24px;
+    font-size: 21px;
     font-weight: 700;
     font-style: italic;
     color: var(--titre);

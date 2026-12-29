@@ -1,3 +1,138 @@
 ---
+import ParcoursItem from "./ParcoursItem.astro";
+import { experiences, formations, langues } from "../data/parcours";
+import { fr } from "../utils/typo";
 ---
-<h1 id="parcours">Parcours & Formations</h1>
+<!-- Parcours garde une carte : c'est la section la plus longue à lire,
+     le fond uni repose les yeux. C'est la seule grande carte blanche du site. -->
+<section id="parcours" class="card parcours" aria-labelledby="parcours-titre">
+  <!-- Colonne de gauche : reste visible pendant qu'on lit la frise (sticky) -->
+  <div class="parcours-intro">
+    <h2 id="parcours-titre" class="section-title">Expérience &amp; formation</h2>
+    <p class="parcours-text">
+      En septembre, j’entre en 3ᵉ&nbsp;année de BUT MMI à l’IUT d’Elbeuf. Je dessine des
+      interfaces sur Figma et je les code moi-même&nbsp;: pendant mes 3&nbsp;mois de stage chez
+      CikLab, j’ai refait toute leur interface. Je cherche un stage où faire les deux.
+    </p>
+
+    <!-- Langues : une simple liste en texte, plus de pilules -->
+    <div class="langues">
+      <h3 class="langues-title">Langues</h3>
+      <ul class="langues-list">
+        {langues.map((l) => <li>{fr(l)}</li>)}
+      </ul>
+    </div>
+  </div>
+
+  <!-- Colonne de droite : un switch pour passer des expériences à la formation.
+       role="tablist" / "tab" / "tabpanel" : les lecteurs d'écran annoncent
+       « onglet 1 sur 2, sélectionné ». -->
+  <div class="parcours-frise">
+    <div class="switch" role="tablist" aria-label="Afficher mon parcours">
+      <button type="button" role="tab" id="tab-xp" aria-controls="panel-xp" aria-selected="true">
+        Expériences
+      </button>
+      <button type="button" role="tab" id="tab-edu" aria-controls="panel-edu" aria-selected="false" tabindex="-1">
+        Formation
+      </button>
+    </div>
+
+    <ul id="panel-xp" role="tabpanel" aria-labelledby="tab-xp" class="parcours-list" tabindex="0">
+      {experiences.map((e) => <ParcoursItem etape={e} />)}
+    </ul>
+    <ul id="panel-edu" role="tabpanel" aria-labelledby="tab-edu" class="parcours-list" tabindex="0" hidden>
+      {formations.map((f) => <ParcoursItem etape={f} />)}
+    </ul>
+  </div>
+</section>
+
+<script>
+  // Le switch : un clic (ou Entrée / Espace, gérés par le navigateur car ce
+  // sont de vrais <button>) affiche le bon panneau.
+  // Au clavier, les flèches ← → passent d'un onglet à l'autre.
+  const onglets = Array.from(document.querySelectorAll<HTMLButtonElement>('.parcours [role="tab"]'));
+
+  function choisir(onglet: HTMLButtonElement) {
+    onglets.forEach((o) => {
+      const actif = o === onglet;
+      o.setAttribute("aria-selected", String(actif));
+      o.tabIndex = actif ? 0 : -1; // seul l'onglet actif est atteint avec Tab
+      const panneau = document.getElementById(o.getAttribute("aria-controls") ?? "");
+      if (panneau) panneau.hidden = !actif;
+    });
+  }
+
+  onglets.forEach((onglet, i) => {
+    onglet.addEventListener("click", () => choisir(onglet));
+    onglet.addEventListener("keydown", (e) => {
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      const pas = e.key === "ArrowRight" ? 1 : -1;
+      const suivant = onglets[(i + pas + onglets.length) % onglets.length];
+      choisir(suivant);
+      suivant.focus();
+    });
+  });
+</script>
+
+<style>
+  .parcours {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr);
+    gap: 48px 72px;
+    align-items: start;
+  }
+
+  .parcours-intro {
+    position: sticky; /* l'intro suit le défilement à côté de la frise */
+    top: 110px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .parcours-text { font-size: 16px; line-height: 1.7; color: var(--muted); }
+
+  .langues { display: flex; flex-direction: column; gap: 8px; }
+  .langues-title { font-size: 15px; font-weight: 600; }
+  .langues-list { margin: 0; padding: 0; list-style: none; font-size: 15px; color: var(--muted); }
+  .langues-list li { padding: 2px 0; }
+
+  .parcours-frise { display: flex; flex-direction: column; gap: 12px; }
+
+  /* --- Le switch ---
+     Un rail gris clair, le bouton actif prend la couleur du texte (--ink) :
+     bleu nuit en mode clair, clair en mode sombre (la variable s'inverse).
+     Angles de 12px (et non 999px) : ce n'est pas une pilule. */
+  .switch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 14px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+  }
+  .switch button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 46px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 15px;
+    transition: background-color 0.25s var(--ease-out), color 0.25s var(--ease-out);
+  }
+  .switch button:hover { color: var(--ink); }
+  .switch button[aria-selected="true"] { background: var(--ink); color: var(--surface); }
+
+  .parcours-list { margin: 0; padding: 0; list-style: none; }
+  .parcours-list:focus-visible { outline-offset: 6px; border-radius: 4px; }
+
+  @media (max-width: 860px) {
+    .parcours { grid-template-columns: minmax(0, 1fr); }
+    .parcours-intro { position: static; }
+  }
+</style>

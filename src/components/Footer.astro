@@ -1,5 +1,239 @@
 ---
+const annee = new Date().getFullYear();
+
+// Les moyens de contact : modifie-les ici, la liste se met à jour toute seule.
+// \u00A0 = espace insécable : le numéro ne se coupe jamais en deux lignes.
+const moyens = [
+  {
+    label: "E-mail",
+    valeur: "noahcg76@gmail.com",
+    href: "mailto:noahcg76@gmail.com",
+    copier: true, // affiche un bouton « Copier »
+  },
+  {
+    label: "Téléphone",
+    valeur: "07\u00A083\u00A078\u00A076\u00A042",
+    href: "tel:+33783787642",
+  },
+  {
+    label: "LinkedIn",
+    valeur: "in/noahcg",
+    href: "https://www.linkedin.com/in/noahcg",
+    externe: true,
+  },
+  {
+    label: "GitHub",
+    valeur: "Noah-CG",
+    href: "https://github.com/Noah-CG",
+    externe: true,
+  },
+];
 ---
-<footer>
-  <h1>Footer</h1>
+<footer id="contact" class="contact" aria-labelledby="contact-titre">
+  <div class="contact-grid">
+    <!-- ===== Gauche : l'accroche et le CV ===== -->
+    <div class="contact-intro">
+      <!-- &#8239; = espace fine insécable : le « ? » ne part jamais seul à la ligne -->
+      <h2 id="contact-titre" class="contact-title">On travaille ensemble&#8239;?</h2>
+      <p class="contact-text">
+        Je cherche un <strong>stage</strong> dans le web.
+        Le plus simple pour me joindre&#8239;: un e-mail.
+      </p>
+      <a class="contact-cv" href="/cv-noah-gallouin.pdf" download="CV-Noah-Gallouin.pdf">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" x2="12" y1="15" y2="3" />
+        </svg>
+        Télécharger mon CV
+      </a>
+    </div>
+
+    <!-- ===== Droite : un moyen de contact par ligne ===== -->
+    <ul class="contact-list">
+      {moyens.map((m) => (
+        <li class="contact-row">
+          <span class="contact-label">{m.label}</span>
+          <a
+            class="contact-value"
+            href={m.href}
+            target={m.externe ? "_blank" : undefined}
+            rel={m.externe ? "noopener" : undefined}
+          >
+            {m.valeur}
+            {m.externe && (
+              <>
+                <span class="visually-hidden"> (nouvel onglet)</span>
+                <svg class="contact-ext" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M7 17 17 7" /><path d="M8 7h9v9" />
+                </svg>
+              </>
+            )}
+          </a>
+          {m.copier && (
+            <button type="button" class="contact-copy" data-copier={m.valeur}>
+              Copier<span class="visually-hidden"> l’adresse e-mail</span>
+            </button>
+          )}
+        </li>
+      ))}
+    </ul>
+  </div>
+
+  <!-- Message lu par les lecteurs d'écran quand l'adresse est copiée -->
+  <p class="visually-hidden" role="status" aria-live="polite" id="contact-annonce"></p>
+
+  <p class="contact-copyright">© {annee} Noah Christophe Gallouin · Le Petit-Quevilly (76)</p>
 </footer>
+
+<script>
+  // Bouton « Copier » : met l'adresse dans le presse-papiers.
+  // Le texte du bouton devient « Copiée » pendant 2 secondes.
+  const annonce = document.getElementById("contact-annonce");
+
+  document.querySelectorAll<HTMLButtonElement>(".contact-copy").forEach((bouton) => {
+    const texteInitial = bouton.innerHTML;
+    bouton.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(bouton.dataset.copier ?? "");
+        bouton.textContent = "Copiée";
+        if (annonce) annonce.textContent = "Adresse e-mail copiée.";
+      } catch {
+        // Presse-papiers refusé (vieux navigateur, page non sécurisée) :
+        // le lien mailto juste à côté reste utilisable.
+        bouton.textContent = "Impossible";
+      }
+      setTimeout(() => {
+        bouton.innerHTML = texteInitial;
+        if (annonce) annonce.textContent = "";
+      }, 2000);
+    });
+  });
+</script>
+
+<style>
+  /* Bloc sombre : la fin de page.
+     Variables locales : en mode sombre, --ink devient clair, donc on
+     inverse pour que le bloc reste sombre et lisible. */
+  .contact {
+    --c-bg: var(--ink);
+    --c-fg: var(--surface);
+    --c-accent: var(--accent);
+
+    display: flex;
+    flex-direction: column;
+    gap: 48px;
+    margin-top: 104px;
+    padding: 64px 56px 32px;
+    border-radius: var(--radius-lg);
+    background: var(--c-bg);
+    color: var(--c-fg);
+  }
+  :global([data-theme="dark"]) .contact {
+    --c-bg: var(--surface);
+    --c-fg: var(--ink);
+    border: 1px solid var(--line);
+  }
+
+  .contact-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: 40px 72px;
+    align-items: start;
+  }
+
+  /* --- Gauche --- */
+  .contact-intro { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; }
+  .contact-title {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: clamp(38px, 5.4vw, 64px);
+    line-height: 1;
+    letter-spacing: -0.01em;
+    color: var(--c-accent);
+  }
+  .contact-text { font-size: 18px; line-height: 1.6; opacity: 0.85; max-width: 26em; }
+  .contact-text strong { font-weight: 600; }
+  .contact-cv {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    height: 52px;
+    margin-top: 8px;
+    padding: 0 24px;
+    border-radius: 14px;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: transform 0.2s var(--ease-out);
+  }
+  .contact-cv:active { transform: scale(0.97); }
+
+  /* --- Droite : la liste --- */
+  .contact-list { margin: 0; padding: 0; list-style: none; }
+  .contact-row {
+    display: grid;
+    grid-template-columns: 110px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px 16px;
+    min-height: 68px;
+    padding: 10px 0;
+    /* Ligne de séparation : la couleur du texte, très transparente */
+    border-top: 1px solid color-mix(in srgb, var(--c-fg) 18%, transparent);
+  }
+  .contact-row:last-child { border-bottom: 1px solid color-mix(in srgb, var(--c-fg) 18%, transparent); }
+  .contact-label { font-size: 14px; opacity: 0.75; }
+  .contact-value {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    justify-self: start;
+    font-size: clamp(17px, 2vw, 21px);
+    font-weight: 500;
+    color: var(--c-fg);
+    text-decoration: none;
+    overflow-wrap: anywhere; /* l'adresse e-mail peut se couper à 320px */
+    transition: color 0.2s var(--ease-out);
+  }
+  /* Effet propre aux liens de contact : ils passent à l'orange
+     et la petite flèche ↗ se décale */
+  .contact-value:hover { color: var(--c-accent); }
+  .contact-ext { flex: none; transition: transform 0.2s var(--ease-out); }
+  .contact-value:hover .contact-ext { transform: translate(2px, -2px); }
+
+  .contact-copy {
+    min-height: 40px;
+    padding: 0 14px;
+    border-radius: 10px;
+    border: 1px solid color-mix(in srgb, var(--c-fg) 30%, transparent);
+    background: transparent;
+    color: var(--c-fg);
+    font-size: 14px;
+    font-weight: 600;
+    transition: border-color 0.2s var(--ease-out);
+  }
+  .contact-copy:hover { border-color: var(--c-accent); }
+
+  /* Contour clavier visible sur le fond sombre */
+  .contact :is(a, button):focus-visible { outline-color: var(--c-accent); }
+
+  .contact-copyright { font-size: 14px; opacity: 0.7; }
+
+  @media (max-width: 860px) {
+    .contact-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 640px) {
+    .contact { margin-top: 72px; padding: 40px 22px 24px; gap: 36px; }
+    /* Le libellé passe au-dessus de la valeur */
+    .contact-row { grid-template-columns: minmax(0, 1fr) auto; }
+    .contact-label { grid-column: 1 / -1; }
+    .contact-cv { align-self: stretch; justify-content: center; padding: 0 16px; }
+  }
+  /* Très petit écran : le bouton « Copier » passe sous l'adresse */
+  @media (max-width: 400px) {
+    .contact-row { grid-template-columns: minmax(0, 1fr); }
+    .contact-copy { justify-self: start; }
+  }
+</style>

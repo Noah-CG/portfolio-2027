@@ -1,0 +1,53 @@
+---
+import type { Etape } from "../data/parcours";
+import { fr } from "../utils/typo";
+
+interface Props {
+  etape: Etape;
+}
+const { etape } = Astro.props;
+
+// On isole la première année de la date ("2021 – 2024" → "2021",
+// "Avril – Juin 2026" → "2026") pour l'afficher en grand dans la marge,
+// comme dans un livre. La date complète reste écrite en petit dessous.
+const annee = etape.date.match(/\d{4}/)?.[0] ?? "";
+---
+<li class="item">
+  <!-- Marge : l'année en grand, la date complète en petit -->
+  <div class="item-marge">
+    <span class="item-annee num" aria-hidden="true">{annee}</span>
+    <span class="item-date">{fr(etape.date)}</span>
+  </div>
+
+  <div class="item-body">
+    <h3 class="item-title">{fr(etape.titre)}</h3>
+    <p class="item-role">{fr(etape.role)} · {fr(etape.lieu)}</p>
+    <p class="item-desc">{fr(etape.desc)}</p>
+  </div>
+</li>
+
+<style>
+  /* Deux colonnes : la date en marge, le contenu à droite */
+  .item {
+    display: grid;
+    grid-template-columns: 140px minmax(0, 1fr);
+    gap: 24px;
+    padding: 22px 0;
+    border-top: 1px solid var(--line);
+  }
+  .item-marge { display: flex; flex-direction: column; gap: 4px; }
+  .item-annee { font-size: 30px; }
+  .item-date { font-size: 13px; color: var(--muted); }
+
+  .item-body { display: flex; flex-direction: column; gap: 6px; }
+  .item-title { font-size: 18px; font-weight: 600; line-height: 1.3; }
+  .item-role { font-size: 14px; font-style: italic; color: var(--muted); }
+  .item-desc { font-size: 15px; line-height: 1.6; color: var(--muted); margin-top: 4px; max-width: 60ch; }
+
+  /* Petit écran : l'année passe au-dessus, sur une ligne avec la date */
+  @media (max-width: 560px) {
+    .item { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .item-marge { flex-direction: row; align-items: baseline; gap: 12px; }
+    .item-annee { font-size: 24px; }
+  }
+</style>

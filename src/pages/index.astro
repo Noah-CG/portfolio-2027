@@ -1,15 +1,13 @@
 ---
-import BaseLayout from '../layouts/Base.astro';
-import Hero from '../components/Hero.astro'
-import Logiciels from '../components/Logiciels.astro'
-import Parcours from '../components/Parcours.astro'
-import Projets from '../components/Projets.astro'
-const pageTitle = "Page d'accueil";
+import Base from "../layouts/Base.astro";
+import Hero from "../components/Hero.astro";
+import Parcours from "../components/Parcours.astro";
+import Logiciels from "../components/Logiciels.astro";
+import Projets from "../components/Projets.astro";
 ---
-<BaseLayout pageTitle = {pageTitle}>
-    <Hero />
-    <Parcours />
-    <Logiciels />
-    
-    <Projets />
-</BaseLayout>
+<Base>
+  <Hero />
+  <Parcours />
+  <Logiciels />
+  <Projets />
+</Base>

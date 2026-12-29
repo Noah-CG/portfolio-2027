@@ -1,0 +1,124 @@
+---
+import { Image } from "astro:assets";
+import type { CollectionEntry } from "astro:content";
+import { fr } from "../utils/typo";
+
+interface Props {
+  projet: CollectionEntry<"projets">;
+  numero: number;                 // 1 → affiché « 01 »
+  taille?: "grand" | "petit";     // le projet mis en avant est « grand »
+}
+const { projet, numero, taille = "petit" } = Astro.props;
+const { titre, description, tags, image } = projet.data;
+
+// 1 → "01", 2 → "02"… : padStart complète avec des zéros à gauche
+const num = String(numero).padStart(2, "0");
+---
+<!-- Plus de boîte autour du projet : l'image et le texte sont posés sur le fond -->
+<article class:list={["projet", `projet--${taille}`]}>
+  <div class="projet-visuel">
+    {image ? (
+      <Image
+        src={image}
+        alt=""
+        class="projet-img"
+        widths={[400, 800, 1200]}
+        sizes={taille === "grand" ? "(max-width: 760px) 100vw, 640px" : "(max-width: 760px) 100vw, 420px"}
+      />
+    ) : (
+      <div class="projet-img projet-placeholder" aria-hidden="true">Photo du projet</div>
+    )}
+  </div>
+
+  <div class="projet-body">
+    <span class="projet-num num" aria-hidden="true">{num}</span>
+    <div class="projet-texte">
+      <!-- Les tags : les SEULES pilules du site -->
+      <ul class="projet-tags" aria-label="Catégories">
+        {tags.map((t) => <li class="pill">{t}</li>)}
+      </ul>
+      <h3 class="projet-title">{fr(titre)}</h3>
+      <p class="projet-desc">{fr(description)}</p>
+      <!-- Ce lien couvre toute la carte (voir ::after) : on peut cliquer
+           n'importe où sur le projet, mais il n'y a qu'un seul lien à lire -->
+      <a class="projet-link" href={`/projets/${projet.id}`}>
+        Voir le projet<span class="visually-hidden"> {fr(titre)}</span>{" "}
+        <span aria-hidden="true">→</span>
+      </a>
+    </div>
+  </div>
+</article>
+
+<style>
+  .projet {
+    position: relative; /* sert de repère au lien étiré */
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  /* --- Visuel --- */
+  .projet-visuel {
+    overflow: hidden; /* l'image zoomée ne dépasse pas du cadre */
+    border-radius: var(--radius-md);
+    border: 1px solid var(--line);
+    background: var(--soft);
+  }
+  /* Dans la carte blanche, les pilules prennent le fond pêche pour rester visibles */
+  .projet-tags :global(.pill) { background: var(--soft); border-color: transparent; }
+  .projet-img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    transition: transform 0.6s var(--ease-out);
+  }
+  .projet--grand .projet-img { aspect-ratio: 5 / 4; }
+  .projet-placeholder {
+    display: grid;
+    place-items: center;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  /* Effet propre aux projets : l'image se recadre doucement,
+     la carte ne "saute" pas */
+  .projet:hover .projet-img { transform: scale(1.04); }
+
+  /* --- Texte : le numéro en marge, le reste à côté --- */
+  .projet-body {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+  }
+  .projet-num { font-size: 40px; }
+  .projet--grand .projet-num { font-size: 64px; }
+
+  .projet-texte { display: flex; flex-direction: column; gap: 10px; }
+  .projet-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+  .projet-title { font-size: 20px; font-weight: 600; line-height: 1.25; }
+  .projet--grand .projet-title { font-size: 26px; }
+  .projet-desc { font-size: 15px; line-height: 1.6; color: var(--muted); max-width: 48ch; }
+
+  .projet-link {
+    align-self: flex-start;
+    font-weight: 600;
+    color: var(--accent-text);
+    text-decoration: none;
+  }
+  /* Le lien "s'étire" sur toute la carte */
+  .projet-link::after { content: ""; position: absolute; inset: 0; }
+  .projet:hover .projet-link { text-decoration: underline; }
+  /* Au clavier, le contour entoure toute la carte */
+  .projet-link:focus-visible { outline: none; }
+  .projet-link:focus-visible::after {
+    outline: 3px solid var(--accent-text);
+    outline-offset: 6px;
+    border-radius: var(--radius-md);
+  }
+
+  @media (max-width: 560px) {
+    .projet-num, .projet--grand .projet-num { font-size: 36px; }
+    .projet--grand .projet-title { font-size: 22px; }
+  }
+</style>

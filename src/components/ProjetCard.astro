@@ -5,13 +5,13 @@ import { fr } from "../utils/typo";
 
 interface Props {
   projet: CollectionEntry<"projets">;
-  taille?: "geant" | "grand" | "petit";
+  taille?: "grand" | "petit";
 }
 const { projet, taille = "petit" } = Astro.props;
 const { titre, description, image } = projet.data;
 
 // Largeur affichée : le navigateur choisit la bonne image, pas une trop lourde
-const tailles = { geant: "1240px", grand: "700px", petit: "480px" };
+const tailles = { grand: "700px", petit: "480px" };
 ---
 <article class:list={["projet", `projet--${taille}`]}>
   <div class="projet-visuel">
@@ -43,7 +43,6 @@ const tailles = { geant: "1240px", grand: "700px", petit: "480px" };
 
   .projet-visuel { overflow: hidden; border-radius: 16px; border: 1px solid var(--line); }
   .projet-img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
-  .projet--geant .projet-img { aspect-ratio: 2 / 1; }
   .projet-placeholder {
     /* Pas encore d'image : on affiche le titre à la place */
     display: grid;
@@ -60,19 +59,9 @@ const tailles = { geant: "1240px", grand: "700px", petit: "480px" };
 
   .projet-texte { margin-top: 24px; }
   .projet-titre { font-size: 28px; font-weight: 600; line-height: 1.2; color: var(--titre); }
-  .projet--grand .projet-titre { font-size: 34px; }
+  .projet--grand .projet-img { aspect-ratio: 5 / 4; }
+  .projet--grand .projet-titre { font-size: 36px; }
   .projet-desc { margin-top: 12px; max-width: 34em; line-height: 1.55; color: var(--muted); }
-
-  /* Le grand projet : titre à gauche, description à droite, comme les deux colonnes du CV */
-  .projet--geant .projet-texte {
-    display: grid;
-    grid-template-columns: minmax(0, 57fr) minmax(0, 43fr);
-    gap: 12px 64px;
-    align-items: baseline;
-    margin-top: 32px;
-  }
-  .projet--geant .projet-titre { font-size: clamp(38px, 5vw, 64px); line-height: 1.05; }
-  .projet--geant .projet-desc { margin-top: 0; font-size: 20px; }
 
   .projet-lien { color: inherit; text-decoration: none; }
   .projet-lien::before { content: ""; position: absolute; inset: 0; z-index: 1; }
@@ -85,8 +74,5 @@ const tailles = { geant: "1240px", grand: "700px", petit: "480px" };
   @media (max-width: 760px) {
     .projet-texte { margin-top: 18px; }
     .projet--grand .projet-titre { font-size: 28px; }
-    .projet--geant .projet-img { aspect-ratio: 4 / 3; }
-    .projet--geant .projet-texte { grid-template-columns: minmax(0, 1fr); margin-top: 20px; }
-    .projet--geant .projet-desc { font-size: 18px; }
   }
 </style>

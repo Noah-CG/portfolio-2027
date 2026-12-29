@@ -7,6 +7,7 @@
   --ink: #1D1D22;         /* texte courant, presque noir */
   --muted: #55586A;       /* texte secondaire */
   --titre: #414770;       /* titres, métier, icônes, liens */
+  --bleu: #414770;        /* le bleu du CV, identique dans les deux modes */
   --on-titre: #FFFFFF;    /* texte posé sur un fond --titre */
   --line: #DCDDE6;
   --accent: #F46036;      /* GRANDS TITRES SEULEMENT : 3,2:1 sur blanc */
@@ -77,15 +78,6 @@ a { color: inherit; text-underline-offset: 0.2em; }
 .section-title { font-size: clamp(32px, 3.2vw, 44px); font-weight: 600; line-height: 1.1; color: var(--titre); }
 /* accent-text plutôt qu'accent : l'orange vif n'est pas assez contrasté sur fond clair */
 .display { font-family: var(--font-display); font-weight: 900; color: var(--accent-text); }
-
-/* Numéros éditoriaux (01, 02, 03) en Fraunces */
-.num {
-  font-family: var(--font-display);
-  font-weight: 900;
-  font-variant-numeric: lining-nums tabular-nums;
-  line-height: 1;
-  color: var(--accent-text);
-}
 
 /* Pilule : réservée aux tags de projets, nulle part ailleurs */
 .pill {

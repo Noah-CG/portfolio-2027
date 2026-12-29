@@ -1,58 +1,42 @@
 ---
 import { Image } from "astro:assets";
-import allint from "../assets/projets/all-int.jpg";
-import floratwork from "../assets/projets/floratwork.jpg";
-import ciklab from "../assets/projets/ciklab.jpg";
 
 // TA PHOTO : dépose-la ici, src/assets/photo-noah.jpg (ou .jpeg, .png, .webp).
 // En portrait, au moins 1000 × 1250 px. Le code la détecte tout seul ;
-// en attendant, trois tirages de projets prennent sa place.
+// en attendant, un cadre vide garde sa place.
 const photos = import.meta.glob<{ default: ImageMetadata }>(
   "../assets/photo-noah.{jpg,jpeg,png,webp}",
   { eager: true }
 );
 const photo = Object.values(photos)[0]?.default;
-
-const tirages = [
-  { id: "ciklab", nom: "Refonte CikLab", image: ciklab },
-  { id: "floratwork", nom: "FlorAtWork", image: floratwork },
-  { id: "all-int", nom: "All Int", image: allint },
-];
 ---
 {photo ? (
   <Image src={photo} alt="Portrait de Noah Christophe Gallouin" class="photo"
     widths={[320, 640, 960]} sizes="(max-width: 760px) 240px, 440px" loading="eager" />
 ) : (
-  <ul class="tirages" aria-label="Trois de mes projets">
-    {tirages.map((t) => (
-      <li>
-        <a href={`/projets/${t.id}`} aria-label={t.nom}>
-          <Image src={t.image} alt="" widths={[320, 640]} sizes="(max-width: 760px) 60vw, 340px" loading="eager" />
-        </a>
-      </li>
-    ))}
-  </ul>
+  <div class="photo photo-vide"><span>Photo à venir</span></div>
 )}
 
 <style>
-  img { display: block; width: 100%; object-fit: cover; }
-
-  /* Trois tirages posés sur la table, qui se chevauchent */
-  .tirages { position: relative; aspect-ratio: 1 / 1.06; margin: 0; padding: 0; list-style: none; }
-  .tirages li { position: absolute; width: 68%; }
-  .tirages li:nth-child(1) { top: 0; right: 0; rotate: 4deg; }
-  .tirages li:nth-child(2) { top: 27%; left: 0; rotate: -5deg; }
-  .tirages li:nth-child(3) { bottom: 0; right: 3%; rotate: 2deg; }
-  .tirages a { display: block; padding: 8px; border-radius: 14px; background: #fff; border: 1px solid var(--line); transition: rotate 0.3s var(--ease-out); }
-  .tirages img { aspect-ratio: 4 / 3; border-radius: 8px; }
-  /* Au survol ou au clavier, le tirage passe devant et se redresse un peu */
-  .tirages li:is(:hover, :focus-within) { z-index: 1; }
-  .tirages a:hover { rotate: -2deg; }
-
-  .photo { width: min(100%, 440px); margin-left: auto; aspect-ratio: 4 / 5; border-radius: 24px; }
-
+  .photo {
+    display: block;
+    width: min(100%, 440px);
+    height: auto;
+    margin-left: auto;
+    aspect-ratio: 4 / 5;
+    border-radius: 24px;
+    object-fit: cover;
+  }
+  .photo-vide {
+    display: grid;
+    place-items: center;
+    border: 2px dashed var(--titre);
+    background: var(--bg);
+    font-size: 20px;
+    font-style: italic;
+    color: var(--titre);
+  }
   @media (max-width: 760px) {
-    .tirages { width: min(100%, 340px); margin: 0 auto; }
     .photo { width: 240px; margin: 0; } /* la photo ne prend pas tout l'écran */
   }
 </style>

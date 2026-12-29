@@ -21,9 +21,9 @@ export const experiences: Etape[] = [
   {
     initiales: "FW",
     titre: "Création UX / UI design",
-    role: "FlorAtWork · IUT Elbeuf",
+    role: "FlorAtWork",
     date: "Janvier – Avril 2026",
-    lieu: "Elbeuf",
+    lieu: "IUT Elbeuf",
     desc: "Création complète d’une application : conceptualisation UX, design de l’interface et développement web.",
   },
   {
@@ -38,7 +38,7 @@ export const experiences: Etape[] = [
     initiales: "AL",
     titre: "Employé commercial",
     role: "Aldi",
-    date: "Avril – Août 2025",
+    date: "Avril 2025 – Maintenant",
     lieu: "Le Petit-Quevilly",
     desc: "Accueil client, gestion de la caisse et des rayons.",
   },
@@ -57,8 +57,8 @@ export const formations: Etape[] = [
     initiales: "MMI",
     titre: "BUT MMI",
     role: "IUT d’Elbeuf",
-    date: "2024 – aujourd’hui",
-    lieu: "Elbeuf",
+    date: "2024 – Maintenant",
+    lieu: "",
     desc: "Développement web, marketing, graphisme et audiovisuel.",
   },
   {
@@ -71,7 +71,7 @@ export const formations: Etape[] = [
   },
   {
     initiales: "BAC",
-    titre: "Baccalauréat général",
+    titre: "Baccalauréat",
     role: "Général",
     date: "2021 – 2024",
     lieu: "Lycée Blaise Pascal",
@@ -79,4 +79,4 @@ export const formations: Etape[] = [
   },
 ];
 
-export const langues = ["Français · natif", "Anglais · B2/C1", "Espagnol · A2/B1"];
+export const langues = ["Français : langue maternelle", "Anglais : B2 / C1", "Espagnol : A2 / B1"];

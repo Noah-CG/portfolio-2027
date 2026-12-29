@@ -3,19 +3,17 @@ import ParcoursItem from "./ParcoursItem.astro";
 import { experiences, formations, langues } from "../data/parcours";
 import { fr } from "../utils/typo";
 ---
-<!-- Parcours garde une carte : c'est la section la plus longue à lire,
-     le fond uni repose les yeux. C'est la seule grande carte blanche du site. -->
-<section id="parcours" class="card parcours" aria-labelledby="parcours-titre">
-  <!-- Colonne de gauche : reste visible pendant qu'on lit la frise (sticky) -->
+<section id="parcours" class="parcours" aria-labelledby="parcours-titre">
+  {/* Colonne de gauche : reste visible pendant qu'on lit la frise (sticky) */}
   <div class="parcours-intro">
     <h2 id="parcours-titre" class="section-title">Expérience &amp; formation</h2>
     <p class="parcours-text">
-      En septembre 2026, j’entre en 3ᵉ&nbsp;année de BUT MMI à l’IUT d’Elbeuf. Je dessine des
-      interfaces sur Figma et je les code moi-même&nbsp;: pendant mes 3&nbsp;mois de stage chez
-      CikLab, j’ai refait toute leur interface. Je cherche un stage où faire les deux.
+      Je suis en 3ᵉ&nbsp;année de BUT MMI à l’IUT d’Elbeuf. Je dessine des interfaces sur Figma
+      et je les code moi-même&nbsp;: pendant mes 3&nbsp;mois de stage chez CikLab, j’ai surtout
+      refait la page Analyses, et réimaginé d’autres pages. Je cherche un stage où faire les deux.
     </p>
 
-    <!-- Langues : une simple liste en texte, plus de pilules -->
+    {/* Langues : une simple liste en texte, plus de pilules */}
     <div class="langues">
       <h3 class="langues-title">Langues</h3>
       <ul class="langues-list">
@@ -24,9 +22,9 @@ import { fr } from "../utils/typo";
     </div>
   </div>
 
-  <!-- Colonne de droite : un switch pour passer des expériences à la formation.
+  {/* Colonne de droite : un switch pour passer des expériences à la formation.
        role="tablist" / "tab" / "tabpanel" : les lecteurs d'écran annoncent
-       « onglet 1 sur 2, sélectionné ». -->
+       « onglet 1 sur 2, sélectionné ». */}
   <div class="parcours-frise">
     <div class="switch" role="tablist" aria-label="Afficher mon parcours">
       <button type="button" role="tab" id="tab-xp" aria-controls="panel-xp" aria-selected="true">
@@ -87,21 +85,19 @@ import { fr } from "../utils/typo";
     top: 110px;
     display: flex;
     flex-direction: column;
-    gap: 24px;
+    gap: 36px;
   }
-  .parcours-text { font-size: 16px; line-height: 1.7; color: var(--muted); }
+  .parcours-text { line-height: 1.6; }
 
   .langues { display: flex; flex-direction: column; gap: 8px; }
-  .langues-title { font-size: 15px; font-weight: 600; }
-  .langues-list { margin: 0; padding: 0; list-style: none; font-size: 15px; color: var(--muted); }
+  .langues-title { font-size: 26px; font-weight: 600; line-height: 1.2; color: var(--titre); }
+  .langues-list { margin: 0; padding: 0; list-style: none; }
   .langues-list li { padding: 2px 0; }
 
-  .parcours-frise { display: flex; flex-direction: column; gap: 12px; }
+  .parcours-frise { display: flex; flex-direction: column; gap: 48px; }
 
   /* --- Le switch ---
-     Un rail gris clair, le bouton actif prend la couleur du texte (--ink) :
-     bleu nuit en mode clair, clair en mode sombre (la variable s'inverse).
-     Angles de 12px (et non 999px) : ce n'est pas une pilule. */
+     Le bouton actif prend le bleu du CV, en clair comme en sombre. */
   .switch {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -122,13 +118,14 @@ import { fr } from "../utils/typo";
     background: transparent;
     color: var(--muted);
     font-weight: 600;
-    font-size: 15px;
+    font-size: 18px;
     transition: background-color 0.25s var(--ease-out), color 0.25s var(--ease-out);
   }
-  .switch button:hover { color: var(--ink); }
-  .switch button[aria-selected="true"] { background: var(--ink); color: var(--surface); }
+  .switch button:not([aria-selected="true"]):hover { color: var(--titre); }
+  .switch button[aria-selected="true"] { background: var(--bleu); color: #FFFFFF; }
 
-  .parcours-list { margin: 0; padding: 0; list-style: none; }
+  .parcours-list { display: grid; gap: 48px; margin: 0; padding: 0; list-style: none; }
+  .parcours-list[hidden] { display: none; }
   .parcours-list:focus-visible { outline-offset: 6px; border-radius: 4px; }
 
   @media (max-width: 860px) {

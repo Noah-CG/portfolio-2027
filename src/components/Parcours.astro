@@ -24,23 +24,55 @@ import { fr } from "../utils/typo";
     </div>
   </div>
 
-  <!-- Colonne de droite : tout est visible, plus d'onglets à cliquer -->
+  <!-- Colonne de droite : un switch pour passer des expériences à la formation.
+       role="tablist" / "tab" / "tabpanel" : les lecteurs d'écran annoncent
+       « onglet 1 sur 2, sélectionné ». -->
   <div class="parcours-frise">
-    <div class="groupe">
-      <h3 class="groupe-title">Expériences</h3>
-      <ul class="parcours-list">
-        {experiences.map((e) => <ParcoursItem etape={e} />)}
-      </ul>
+    <div class="switch" role="tablist" aria-label="Afficher mon parcours">
+      <button type="button" role="tab" id="tab-xp" aria-controls="panel-xp" aria-selected="true">
+        Expériences <span class="switch-count">{experiences.length}</span>
+      </button>
+      <button type="button" role="tab" id="tab-edu" aria-controls="panel-edu" aria-selected="false" tabindex="-1">
+        Formation <span class="switch-count">{formations.length}</span>
+      </button>
     </div>
 
-    <div class="groupe">
-      <h3 class="groupe-title">Formation</h3>
-      <ul class="parcours-list">
-        {formations.map((f) => <ParcoursItem etape={f} />)}
-      </ul>
-    </div>
+    <ul id="panel-xp" role="tabpanel" aria-labelledby="tab-xp" class="parcours-list" tabindex="0">
+      {experiences.map((e) => <ParcoursItem etape={e} />)}
+    </ul>
+    <ul id="panel-edu" role="tabpanel" aria-labelledby="tab-edu" class="parcours-list" tabindex="0" hidden>
+      {formations.map((f) => <ParcoursItem etape={f} />)}
+    </ul>
   </div>
 </section>
+
+<script>
+  // Le switch : un clic (ou Entrée / Espace, gérés par le navigateur car ce
+  // sont de vrais <button>) affiche le bon panneau.
+  // Au clavier, les flèches ← → passent d'un onglet à l'autre.
+  const onglets = Array.from(document.querySelectorAll<HTMLButtonElement>('.parcours [role="tab"]'));
+
+  function choisir(onglet: HTMLButtonElement) {
+    onglets.forEach((o) => {
+      const actif = o === onglet;
+      o.setAttribute("aria-selected", String(actif));
+      o.tabIndex = actif ? 0 : -1; // seul l'onglet actif est atteint avec Tab
+      const panneau = document.getElementById(o.getAttribute("aria-controls") ?? "");
+      if (panneau) panneau.hidden = !actif;
+    });
+  }
+
+  onglets.forEach((onglet, i) => {
+    onglet.addEventListener("click", () => choisir(onglet));
+    onglet.addEventListener("keydown", (e) => {
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      const pas = e.key === "ArrowRight" ? 1 : -1;
+      const suivant = onglets[(i + pas + onglets.length) % onglets.length];
+      choisir(suivant);
+      suivant.focus();
+    });
+  });
+</script>
 
 <style>
   .parcours {
@@ -64,15 +96,46 @@ import { fr } from "../utils/typo";
   .langues-list { margin: 0; padding: 0; list-style: none; font-size: 15px; color: var(--muted); }
   .langues-list li { padding: 2px 0; }
 
-  .parcours-frise { display: flex; flex-direction: column; gap: 48px; }
-  .groupe-title {
+  .parcours-frise { display: flex; flex-direction: column; gap: 12px; }
+
+  /* --- Le switch ---
+     Un rail gris clair, le bouton actif est rempli d'orange.
+     Angles de 12px (et non 999px) : ce n'est pas une pilule. */
+  .switch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 14px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+  }
+  .switch button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 46px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 15px;
+    transition: background-color 0.25s var(--ease-out), color 0.25s var(--ease-out);
+  }
+  .switch button:hover { color: var(--ink); }
+  .switch button[aria-selected="true"] { background: var(--accent); color: var(--on-accent); }
+  /* Le nombre d'éléments, en Fraunces, discret à côté du libellé */
+  .switch-count {
     font-family: var(--font-display);
     font-weight: 900;
-    font-size: 26px;
-    color: var(--accent-text);
-    margin-bottom: 8px;
+    font-size: 17px;
+    line-height: 1;
   }
+
   .parcours-list { margin: 0; padding: 0; list-style: none; }
+  .parcours-list:focus-visible { outline-offset: 6px; border-radius: 4px; }
 
   @media (max-width: 860px) {
     .parcours { grid-template-columns: minmax(0, 1fr); }

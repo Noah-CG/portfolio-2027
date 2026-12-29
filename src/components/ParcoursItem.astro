@@ -7,10 +7,10 @@ interface Props {
 }
 const { etape } = Astro.props;
 
-// On isole la dernière année de la date ("Avril – Juin 2026" → "2026")
-// pour l'afficher en grand dans la marge, comme dans un livre.
-const annees = etape.date.match(/\d{4}/g);
-const annee = annees ? annees[annees.length - 1] : "";
+// On isole la première année de la date ("2021 – 2024" → "2021",
+// "Avril – Juin 2026" → "2026") pour l'afficher en grand dans la marge,
+// comme dans un livre. La date complète reste écrite en petit dessous.
+const annee = etape.date.match(/\d{4}/)?.[0] ?? "";
 ---
 <li class="item">
   <!-- Marge : l'année en grand, la date complète en petit -->

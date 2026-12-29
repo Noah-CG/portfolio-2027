@@ -51,8 +51,9 @@ const projets = (await getCollection("projets"))
       "un trois";
     gap: 56px 48px;
   }
-  .slot-1 { grid-area: un; }
-  .slot-2 { grid-area: deux; margin-top: 96px; } /* le décalage */
+  /* Le grand projet reste visible pendant qu'on fait défiler les deux autres */
+  .slot-1 { grid-area: un; align-self: start; position: sticky; top: 110px; }
+  .slot-2 { grid-area: deux; margin-top: 64px; } /* le décalage */
   .slot-3 { grid-area: trois; }
 
   /* Mobile : une colonne, plus de décalage */
@@ -62,6 +63,7 @@ const projets = (await getCollection("projets"))
       grid-template-areas: "un" "deux" "trois";
       gap: 48px;
     }
+    .slot-1 { position: static; }
     .slot-2 { margin-top: 0; }
   }
 </style>

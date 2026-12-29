@@ -42,7 +42,7 @@ const num = String(numero).padStart(2, "0");
       <!-- Ce lien couvre toute la carte (voir ::after) : on peut cliquer
            n'importe où sur le projet, mais il n'y a qu'un seul lien à lire -->
       <a class="projet-link" href={`/projets/${projet.id}`}>
-        Voir le projet<span class="visually-hidden"> {fr(titre)}</span>
+        Voir le projet<span class="visually-hidden"> {fr(titre)}</span>{" "}
         <span aria-hidden="true">→</span>
       </a>
     </div>

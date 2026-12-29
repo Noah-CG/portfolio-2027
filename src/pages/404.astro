@@ -1,11 +1,5 @@
 ---
 import Base from "../layouts/Base.astro";
-
-// Même emplacement que dans le Hero : si tu déposes ta flèche dessinée
-// dans src/assets/fleche-portfolio.svg, elle apparaît aussi ici,
-// pointant vers les liens pour "retrouver le chemin".
-const fleches = import.meta.glob("../assets/fleche-portfolio.svg", { eager: true });
-const Fleche = (Object.values(fleches)[0] as { default?: any } | undefined)?.default;
 ---
 <Base pageTitle="Page introuvable — Noah Gallouin">
   <!-- Pas de carte : la page est posée sur le fond à points, comme l'accueil -->
@@ -28,16 +22,11 @@ const Fleche = (Object.values(fleches)[0] as { default?: any } | undefined)?.def
         <li><a href="/#contact">Me contacter</a></li>
       </ul>
     </div>
-
-    {Fleche && (
-      <span class="nf-fleche" aria-hidden="true"><Fleche /></span>
-    )}
   </section>
 </Base>
 
 <style>
   .notfound {
-    position: relative;
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     align-items: center;
@@ -70,17 +59,7 @@ const Fleche = (Object.values(fleches)[0] as { default?: any } | undefined)?.def
   }
   .nf-liens a:hover { color: var(--ink); }
 
-  .nf-fleche {
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    width: 180px;
-    color: var(--accent);
-  }
-  .nf-fleche :global(svg) { width: 100%; height: auto; }
-
   @media (max-width: 700px) {
     .notfound { grid-template-columns: minmax(0, 1fr); min-height: 0; padding: 32px 0; }
-    .nf-fleche { display: none; }
   }
 </style>

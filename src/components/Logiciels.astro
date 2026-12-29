@@ -1,3 +1,103 @@
 ---
+import { logiciels, categories } from "../data/logiciels";
+
+const filtres = [
+  { id: "all", label: "Tout" },
+  { id: "web", label: categories.web },
+  { id: "crea", label: categories.crea },
+];
 ---
-<h1>Logiciels</h1>
+<section id="logiciels" class="card logiciels">
+  <div class="logiciels-head">
+    <div class="section-head">
+      <p class="eyebrow">Logiciels</p>
+      <h2 class="section-title">Les outils avec lesquels je travaille</h2>
+    </div>
+    <div class="segmented filtres" role="group" aria-label="Filtrer par catégorie">
+      {filtres.map((f, i) => (
+        <button type="button" data-filter={f.id} aria-pressed={i === 0 ? "true" : "false"}>
+          {f.label}
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <ul class="grid">
+    {logiciels.map((l) => (
+      <li class="tool" data-cat={l.cat}>
+        <!-- Emplacement du logo : en attendant, les initiales -->
+        <span class="tool-logo" aria-hidden="true">{l.nom.slice(0, 2)}</span>
+        <span class="tool-info">
+          <span class="tool-name">{l.nom}</span>
+          <span class="tool-cat">{categories[l.cat]}</span>
+        </span>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<script>
+  const boutons = document.querySelectorAll<HTMLButtonElement>(".filtres button");
+  const outils = document.querySelectorAll<HTMLElement>(".tool");
+
+  boutons.forEach((bouton) => {
+    bouton.addEventListener("click", () => {
+      const filtre = bouton.dataset.filter;
+      boutons.forEach((b) => b.setAttribute("aria-pressed", String(b === bouton)));
+      outils.forEach((outil) => {
+        outil.hidden = filtre !== "all" && outil.dataset.cat !== filtre;
+      });
+    });
+  });
+</script>
+
+<style>
+  .logiciels { display: flex; flex-direction: column; gap: 32px; }
+  .logiciels-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  .filtres { flex: 0 1 320px; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .tool {
+    display: flex;
+    flex-direction: column;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--line);
+    background: var(--bg);
+    overflow: hidden;
+    transition: transform 0.18s, border-color 0.18s;
+  }
+  .tool:hover { transform: translateY(-4px); border-color: var(--accent); }
+  .tool[hidden] { display: none; }
+
+  .tool-logo {
+    display: grid;
+    place-items: center;
+    height: 112px;
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: 30px;
+    color: var(--accent);
+  }
+  .tool-info {
+    display: flex;
+    flex-direction: column;
+    padding: 14px 16px;
+    border-top: 1px solid var(--line);
+    background: var(--surface);
+  }
+  .tool-name { font-size: 15px; font-weight: 600; }
+  .tool-cat { font-size: 13px; color: var(--muted); }
+</style>

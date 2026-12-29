@@ -1,0 +1,16 @@
+---
+import Base from "../layouts/Base.astro";
+---
+<Base pageTitle="Page introuvable — Noah Gallouin">
+  <section class="card notfound">
+    <p class="display code">404</p>
+    <h1 class="section-title">Cette page n’existe pas.</h1>
+    <a href="/">Retour à l’accueil</a>
+  </section>
+</Base>
+
+<style>
+  .notfound { display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; }
+  .code { font-size: 120px; line-height: 1; }
+  a { font-weight: 600; color: var(--accent-text); }
+</style>

@@ -1,5 +1,43 @@
 ---
+const annee = new Date().getFullYear();
 ---
-<footer>
-  <h1>Footer</h1>
+<footer id="contact" class="footer">
+  <p class="footer-title">On travaille ensemble ?</p>
+  <ul class="footer-links">
+    <li><a href="mailto:noahcg76@gmail.com">noahcg76@gmail.com</a></li>
+    <li><a href="https://www.linkedin.com/in/noahcg" target="_blank" rel="noopener">linkedin.com/in/noahcg</a></li>
+    <li><a href="https://github.com/Noah-CG" target="_blank" rel="noopener">github.com/Noah-CG</a></li>
+  </ul>
+  <p class="footer-copy">© {annee} Noah Christophe Gallouin</p>
 </footer>
+
+<style>
+  .footer {
+    scroll-margin-top: 96px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px 32px;
+    padding: 40px 48px;
+    border-radius: var(--radius-lg);
+    background: var(--ink);
+    color: var(--surface);
+  }
+  .footer-title {
+    flex: 1 1 100%;
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: clamp(30px, 4vw, 40px);
+    line-height: 1.1;
+    color: var(--accent);
+  }
+  .footer-links { display: flex; flex-wrap: wrap; gap: 10px 28px; margin: 0; padding: 0; list-style: none; }
+  .footer-links a { color: var(--surface); }
+  .footer-links a:hover { color: var(--accent); }
+  .footer-copy { font-size: 14px; opacity: 0.8; }
+
+  @media (max-width: 640px) {
+    .footer { padding: 32px 24px; }
+  }
+</style>

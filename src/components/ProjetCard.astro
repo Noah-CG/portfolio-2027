@@ -1,0 +1,69 @@
+---
+import { Image } from "astro:assets";
+import type { CollectionEntry } from "astro:content";
+
+interface Props {
+  projet: CollectionEntry<"projets">;
+}
+const { projet } = Astro.props;
+const { titre, description, tags, image } = projet.data;
+---
+<article class="projet">
+  {image ? (
+    <Image src={image} alt="" class="projet-img" widths={[400, 800]} sizes="(max-width: 700px) 100vw, 360px" />
+  ) : (
+    <div class="projet-img projet-placeholder" aria-hidden="true">Photo du projet</div>
+  )}
+  <div class="projet-body">
+    <ul class="projet-tags">
+      {tags.map((t) => <li class="pill">{t}</li>)}
+    </ul>
+    <h3 class="projet-title">{titre}</h3>
+    <p class="projet-desc">{description}</p>
+    <a class="projet-link" href={`/projets/${projet.id}`}>
+      Voir le projet<span class="visually-hidden"> {titre}</span> →
+    </a>
+  </div>
+</article>
+
+<style>
+  .projet {
+    display: flex;
+    flex-direction: column;
+    border-radius: 20px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    overflow: hidden;
+    transition: transform 0.18s, border-color 0.18s;
+  }
+  .projet:hover { transform: translateY(-4px); border-color: var(--accent); }
+  .projet-img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  .projet-placeholder {
+    display: grid;
+    place-items: center;
+    background: var(--soft);
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .projet-body { flex: 1; display: flex; flex-direction: column; gap: 12px; padding: 22px; }
+  .projet-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+  .projet-tags .pill { padding: 4px 10px; font-size: 12px; background: var(--surface); }
+  .projet-title { font-size: 19px; font-weight: 600; }
+  .projet-desc { font-size: 15px; line-height: 1.6; color: var(--muted); }
+  .projet-link {
+    margin-top: auto;
+    font-weight: 600;
+    color: var(--accent-text);
+    text-decoration: none;
+  }
+  .projet-link:hover { text-decoration: underline; }
+  /* Texte lu par les lecteurs d'écran mais invisible */
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+</style>

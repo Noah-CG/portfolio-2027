@@ -1,0 +1,25 @@
+---
+import { getCollection } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import ProjetCard from "../../components/ProjetCard.astro";
+
+const projets = (await getCollection("projets")).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+---
+<Base pageTitle="Projets — Noah Gallouin">
+  <section class="card page">
+    <div class="section-head">
+      <p class="eyebrow">Projets</p>
+      <h1 class="section-title">Tous mes projets</h1>
+    </div>
+    <div class="grid">
+      {projets.map((p) => <ProjetCard projet={p} />)}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .page { display: flex; flex-direction: column; gap: 32px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px; }
+</style>

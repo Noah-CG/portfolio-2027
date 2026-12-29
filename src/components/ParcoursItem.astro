@@ -1,0 +1,57 @@
+---
+import type { Etape } from "../data/parcours";
+
+interface Props {
+  etape: Etape;
+}
+const { etape } = Astro.props;
+---
+<li class="item">
+  <span class="item-badge" aria-hidden="true">{etape.initiales}</span>
+  <div class="item-body">
+    <div class="item-head">
+      <div>
+        <h3 class="item-title">{etape.titre}</h3>
+        <p class="item-role">{etape.role}</p>
+      </div>
+      <div class="item-meta">
+        <p class="item-date">{etape.date}</p>
+        <p class="item-place">{etape.lieu}</p>
+      </div>
+    </div>
+    <p class="item-desc">{etape.desc}</p>
+  </div>
+</li>
+
+<style>
+  .item {
+    display: flex;
+    gap: 18px;
+    padding: 24px 4px;
+    border-bottom: 1px solid var(--line);
+  }
+  .item:last-child { border-bottom: 0; }
+  .item-badge {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    border: 1.5px solid var(--accent);
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .item-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+  .item-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 24px; }
+  .item-title { font-size: 18px; font-weight: 600; }
+  .item-role { font-size: 14px; font-style: italic; color: var(--muted); }
+  .item-meta { text-align: right; }
+  .item-date { font-size: 14px; font-weight: 600; color: var(--accent-text); }
+  .item-place { font-size: 14px; color: var(--muted); }
+  .item-desc { font-size: 15px; line-height: 1.6; color: var(--muted); }
+
+  @media (max-width: 560px) {
+    .item-meta { text-align: left; }
+  }
+</style>

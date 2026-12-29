@@ -1,3 +1,47 @@
 ---
+import { getCollection } from "astro:content";
+import ProjetCard from "./ProjetCard.astro";
+
+// Les 3 projets les plus récents
+const projets = (await getCollection("projets"))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 3);
 ---
-<h1>Mes Projets</h1>
+<section id="projets" class="card projets">
+  <div class="section-head">
+    <p class="eyebrow">Projets</p>
+    <h2 class="section-title">Mes projets récents</h2>
+  </div>
+
+  <div class="projets-grid">
+    {projets.map((p) => <ProjetCard projet={p} />)}
+  </div>
+
+  <a class="voir-plus" href="/projets">
+    Voir tous mes projets
+    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg>
+  </a>
+</section>
+
+<style>
+  .projets { display: flex; flex-direction: column; gap: 32px; }
+  .projets-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 24px;
+  }
+  .voir-plus {
+    align-self: center;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 20px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .voir-plus:hover { border-color: var(--accent); color: var(--accent-text); }
+</style>

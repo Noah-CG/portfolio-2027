@@ -1,16 +1,86 @@
 ---
 import Base from "../layouts/Base.astro";
+
+// Même emplacement que dans le Hero : si tu déposes ta flèche dessinée
+// dans src/assets/fleche-portfolio.svg, elle apparaît aussi ici,
+// pointant vers les liens pour "retrouver le chemin".
+const fleches = import.meta.glob("../assets/fleche-portfolio.svg", { eager: true });
+const Fleche = (Object.values(fleches)[0] as { default?: any } | undefined)?.default;
 ---
 <Base pageTitle="Page introuvable — Noah Gallouin">
-  <section class="card notfound">
-    <p class="display code">404</p>
-    <h1 class="section-title">Cette page n’existe pas.</h1>
-    <a href="/">Retour à l’accueil</a>
+  <!-- Pas de carte : la page est posée sur le fond à points, comme l'accueil -->
+  <section class="notfound" aria-labelledby="nf-titre">
+    <p class="nf-code" aria-hidden="true">404</p>
+
+    <div class="nf-texte">
+      <h1 id="nf-titre" class="nf-titre">
+        <span class="nf-bold">Cette page</span>
+        <span class="nf-thin">n’existe pas.</span>
+      </h1>
+      <p class="nf-phrase">
+        Même mes maquettes Figma n’avaient pas prévu ce chemin.
+        Voici de quoi reprendre la visite&#8239;:
+      </p>
+
+      <ul class="nf-liens">
+        <li><a href="/">Revenir à l’accueil</a></li>
+        <li><a href="/projets">Voir mes projets</a></li>
+        <li><a href="/#contact">Me contacter</a></li>
+      </ul>
+    </div>
+
+    {Fleche && (
+      <span class="nf-fleche" aria-hidden="true"><Fleche /></span>
+    )}
   </section>
 </Base>
 
 <style>
-  .notfound { display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; }
-  .code { font-size: 120px; line-height: 1; }
-  a { font-weight: 600; color: var(--accent-text); }
+  .notfound {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 24px 56px;
+    min-height: 60vh;
+  }
+  /* "404" en Fraunces géant, légèrement penché comme un tampon */
+  .nf-code {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: clamp(110px, 22vw, 240px);
+    line-height: 0.85;
+    letter-spacing: -0.03em;
+    color: var(--accent-text);
+    rotate: -6deg;
+  }
+  .nf-texte { display: flex; flex-direction: column; gap: 18px; max-width: 30rem; }
+  /* Même jeu gras / italique fin que ton nom */
+  .nf-titre { font-size: clamp(32px, 4.4vw, 48px); line-height: 1.05; letter-spacing: -0.02em; }
+  .nf-bold, .nf-thin { display: block; }
+  .nf-bold { font-weight: 700; }
+  .nf-thin { font-weight: 300; font-style: italic; }
+  .nf-phrase { font-size: 17px; line-height: 1.6; color: var(--muted); }
+
+  .nf-liens { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 0; padding: 0; list-style: none; }
+  .nf-liens a {
+    font-weight: 600;
+    color: var(--accent-text);
+    text-decoration-thickness: 2px;
+  }
+  .nf-liens a:hover { color: var(--ink); }
+
+  .nf-fleche {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 180px;
+    color: var(--accent);
+  }
+  .nf-fleche :global(svg) { width: 100%; height: auto; }
+
+  @media (max-width: 700px) {
+    .notfound { grid-template-columns: minmax(0, 1fr); min-height: 0; padding: 32px 0; }
+    .nf-fleche { display: none; }
+  }
 </style>

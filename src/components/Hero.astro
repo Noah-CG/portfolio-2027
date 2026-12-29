@@ -1,65 +1,91 @@
 ---
+import { Image } from "astro:assets";
+
 // Les liens de contact : modifie-les ici, le HTML se met à jour tout seul.
 const contacts = [
   {
     href: "mailto:noahcg76@gmail.com",
-    label: "M'écrire un e-mail",
+    label: "M’écrire un e-mail",
     externe: false,
     icon: '<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
   },
   {
     href: "https://www.linkedin.com/in/noahcg",
-    label: "Mon profil LinkedIn",
+    label: "Mon profil LinkedIn (nouvel onglet)",
     externe: true,
     icon: '<path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/>',
   },
   {
     href: "https://github.com/Noah-CG",
-    label: "Mon profil GitHub",
+    label: "Mon profil GitHub (nouvel onglet)",
     externe: true,
     icon: '<path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/>',
   },
   {
     href: "tel:+33783787642",
-    label: "M'appeler",
+    label: "M’appeler",
     externe: false,
     icon: '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/>',
   },
 ];
+
+// ─────────────────────────────────────────────────────────────
+// TA PHOTO
+// Dépose-la ici :  src/assets/photo-noah.jpg  (ou .jpeg, .png, .webp)
+// Format conseillé : portrait, au moins 800 × 1000 px.
+// Rien d'autre à modifier : le code la détecte tout seul.
+// Tant qu'elle n'est pas là, l'illustration géométrique s'affiche.
+// ─────────────────────────────────────────────────────────────
+const photos = import.meta.glob<{ default: ImageMetadata }>(
+  "../assets/photo-noah.{jpg,jpeg,png,webp}",
+  { eager: true }
+);
+const photo = Object.values(photos)[0]?.default;
+
+// ─────────────────────────────────────────────────────────────
+// TA FLÈCHE DESSINÉE « Mon portfolio » (comme sur ton CV)
+// Dépose ton SVG ici :  src/assets/fleche-portfolio.svg
+// Astuce : dans ton fichier SVG, remplace la couleur du trait par
+// stroke="currentColor" (et fill="currentColor" pour le texte s'il est
+// vectorisé) : la flèche prendra l'orange du site et suivra le mode sombre.
+// ─────────────────────────────────────────────────────────────
+const fleches = import.meta.glob("../assets/fleche-portfolio.svg", { eager: true });
+const Fleche = (Object.values(fleches)[0] as { default?: any } | undefined)?.default;
 ---
-<section id="accueil" class="hero">
-  <!-- Bloc de gauche : la carte -->
-  <div class="hero-card">
-    <p class="eyebrow">Présentation</p>
+<section id="accueil" class="hero" aria-labelledby="hero-nom">
+  <!-- ===== Le nom, en très grand ===== -->
+  <div class="hero-head">
+    <p class="hero-hello">Bonjour, je m’appelle</p>
+    <h1 id="hero-nom" class="hero-name">
+      <span class="hero-firstname">Noah</span>{" "}
+      <span class="hero-lastname">Christophe Gallouin</span>
+    </h1>
 
-    <div class="hero-intro">
-      <p class="hero-hello">Bonjour, je m'appelle</p>
-      <h1 class="hero-name">
-        <span class="hero-firstname">Noah</span>
-        <span class="hero-lastname">Christophe Gallouin</span>
-      </h1>
-      <p class="hero-text">
-        Étudiant de 20 ans en BUT MMI, je cherche un <strong>stage</strong> dans le web.
-      </p>
-    </div>
+    {Fleche && (
+      <span class="hero-fleche" aria-hidden="true">
+        <Fleche />
+      </span>
+    )}
+  </div>
 
-    <!-- margin-top: auto pousse ce groupe en bas de la carte -->
+  <!-- ===== Colonne texte ===== -->
+  <div class="hero-body">
+    <p class="hero-role">
+      <span>Développeur web</span>
+      <span>&amp; UI/UX designer</span>
+    </p>
+
+    <p class="hero-text">
+      Étudiant de 20&nbsp;ans en BUT MMI, je cherche un <strong>stage</strong> dans le web.
+    </p>
+
+    <!-- Infos pratiques : une ligne de texte, plus de pilules -->
+    <p class="hero-meta">
+      <span>Le Petit-Quevilly (76)</span>
+      <span class="hero-dispo"><span class="hero-dot" aria-hidden="true"></span>Ouvert aux stages</span>
+    </p>
+
     <div class="hero-actions">
-      <div class="hero-contacts">
-        {contacts.map((c) => (
-          <a
-            href={c.href}
-            aria-label={c.label}
-            target={c.externe ? "_blank" : undefined}
-            rel={c.externe ? "noopener" : undefined}
-          >
-            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none"
-              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-              set:html={c.icon} />
-          </a>
-        ))}
-      </div>
-
       <a class="hero-cv" href="/cv-noah-gallouin.pdf" download="CV-Noah-Gallouin.pdf">
         <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
           stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -67,136 +93,206 @@ const contacts = [
         </svg>
         Télécharger mon CV
       </a>
+
+      <ul class="hero-contacts" aria-label="Me contacter">
+        {contacts.map((c) => (
+          <li>
+            <a
+              href={c.href}
+              aria-label={c.label}
+              target={c.externe ? "_blank" : undefined}
+              rel={c.externe ? "noopener" : undefined}
+            >
+              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                set:html={c.icon} />
+            </a>
+          </li>
+        ))}
+      </ul>
     </div>
   </div>
 
-  <!-- Bloc de droite : le visuel -->
-  <div class="hero-visual">
-    <p class="hero-title">Développeur Web &amp; UI/UX Designer</p>
-
-    <!-- Illustration temporaire, d'après la forme de ta maquette.
-         Remplace-la par ton export Figma ou un modèle Spline. -->
-    <svg class="hero-illustration" viewBox="0 0 480 360" aria-hidden="true">
-      <circle cx="300" cy="190" r="130" fill="var(--surface)" />
-      <polygon points="236,60 330,46 352,92 260,108" fill="var(--accent)" />
-      <polygon points="300,110 318,108 372,330 262,322" fill="var(--ink)" />
-      <line x1="260" y1="108" x2="300" y2="110" stroke="var(--accent)" stroke-width="3" />
-      <ellipse cx="318" cy="340" rx="100" ry="9" fill="var(--ink)" opacity="0.15" />
-    </svg>
-
-    <div class="hero-tags">
-      <span>Le Petit-Quevilly (76)</span>
-      <span>Ouvert aux stages</span>
-    </div>
-  </div>
+  <!-- ===== Photo (ou illustration en attendant) ===== -->
+  <figure class="hero-photo">
+    {photo ? (
+      <Image
+        src={photo}
+        alt="Portrait de Noah Christophe Gallouin"
+        widths={[360, 720]}
+        sizes="(max-width: 760px) 70vw, 340px"
+        loading="eager"
+      />
+    ) : (
+      <svg class="hero-illustration" viewBox="160 36 280 320" aria-hidden="true">
+        <circle cx="300" cy="190" r="130" fill="var(--surface)" />
+        <polygon points="236,60 330,46 352,92 260,108" fill="var(--accent)" />
+        <polygon points="300,110 318,108 372,330 262,322" fill="var(--ink)" />
+        <line x1="260" y1="108" x2="300" y2="110" stroke="var(--accent)" stroke-width="3" />
+        <ellipse cx="318" cy="340" rx="100" ry="9" fill="var(--ink)" opacity="0.15" />
+      </svg>
+    )}
+  </figure>
 </section>
 
 <style>
-  /* --- Les deux colonnes --- */
+  /* La section est posée directement sur le fond à points : pas de carte.
+     Grille : le nom puis le texte à gauche, la photo sur toute la hauteur à droite. */
   .hero {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: stretch;
-    gap: 24px;
-  }
-  .hero-card,
-  .hero-visual {
-    flex: 1 1 440px; /* je grandis, je rétrécis, idéalement 440px */
-    min-width: 0;    /* autorise à descendre sous 440px sur petit écran */
-    border-radius: var(--radius-lg);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(220px, 340px);
+    grid-template-areas:
+      "head photo"
+      "body photo";
+    align-items: start;
+    gap: 40px 56px;
+    padding-top: 24px;
   }
 
-  /* --- La carte --- */
-  .hero-card {
+  /* --- Le nom --- */
+  .hero-head { grid-area: head; position: relative; }
+  .hero-hello { font-size: 18px; color: var(--muted); margin-bottom: 8px; }
+  .hero-name {
+    font-size: clamp(44px, 9vw, 96px);
+    line-height: 0.98;
+    letter-spacing: -0.035em;
+    text-wrap: initial; /* on veut "Noah" seul sur sa ligne, pas équilibré */
+  }
+  .hero-firstname,
+  .hero-lastname { display: block; }
+  .hero-firstname { font-weight: 700; }
+  .hero-lastname { font-weight: 300; font-style: italic; letter-spacing: -0.02em; }
+
+  /* --- L'animation du site (la seule) : le nom se dévoile ligne par ligne.
+     clip-path cache le texte puis le révèle de bas en haut, pendant que
+     le texte remonte légèrement. "both" = l'état final reste affiché.
+     Si l'utilisateur a demandé moins d'animations, la règle de global.css
+     les coupe : le nom s'affiche directement. --- */
+  .hero-firstname,
+  .hero-lastname {
+    animation: devoiler 1s var(--ease-out) both;
+  }
+  .hero-lastname { animation-delay: 0.14s; }
+
+  @keyframes devoiler {
+    from {
+      clip-path: inset(0 0 100% 0);
+      transform: translateY(0.35em);
+    }
+    to {
+      clip-path: inset(-0.2em -0.2em -0.3em -0.2em); /* marge : les jambages (g, p) ne sont pas coupés */
+      transform: none;
+    }
+  }
+
+  /* --- Emplacement de la flèche dessinée --- */
+  .hero-fleche {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: clamp(140px, 18vw, 220px);
+    color: var(--accent);
+    transform: rotate(-4deg);
+  }
+  .hero-fleche :global(svg) { width: 100%; height: auto; }
+
+  /* --- Colonne texte --- */
+  .hero-body {
+    grid-area: body;
     display: flex;
     flex-direction: column;
-    gap: 32px;
-    padding: 48px;
-    background: var(--surface);
-    border: 1px solid var(--line);
+    gap: 20px;
   }
-  .hero-intro { display: flex; flex-direction: column; gap: 12px; }
-  .hero-hello { font-size: 18px; color: var(--muted); }
-  .hero-name {
-    font-size: clamp(36px, 6vw, 54px);
-    line-height: 1.08;
-    letter-spacing: -0.02em;
+  .hero-role {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: clamp(30px, 4.2vw, 48px);
+    line-height: 1.02;
+    color: var(--accent-text);
   }
-  .hero-firstname { font-weight: 700; }
-  .hero-lastname { font-weight: 300; font-style: italic; }
-  .hero-text { font-size: 18px; line-height: 1.6; color: var(--muted); max-width: 30em; }
+  .hero-role span { display: block; }
+  .hero-text { font-size: 18px; line-height: 1.6; color: var(--muted); max-width: 34em; }
   .hero-text strong {
     font-family: var(--font-display);
     font-weight: 900;
     font-size: 1.2em;
+    line-height: 1;
     color: var(--accent-text);
   }
 
-  /* --- Contacts et CV --- */
-  .hero-actions {
-    margin-top: auto;
+  .hero-meta {
     display: flex;
-    flex-direction: column;
-    gap: 16px;
+    flex-wrap: wrap;
+    gap: 6px 20px;
+    font-size: 15px;
+    color: var(--muted);
   }
-  .hero-contacts { display: flex; flex-wrap: wrap; gap: 12px; }
-  .hero-contacts a {
-    display: grid;
-    place-items: center;
-    width: 52px;
-    height: 52px;
-    border-radius: 50%;
-    border: 1.5px solid var(--accent);
-    color: var(--ink);
-    transition: background 0.15s, color 0.15s;
-  }
-  .hero-contacts a:hover { background: var(--accent); color: var(--on-accent); }
+  .hero-dispo { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: var(--ink); }
+  .hero-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
 
-  .hero-cv {
+  .hero-actions {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    justify-content: center;
+    gap: 16px 20px;
+    margin-top: 8px;
+  }
+  .hero-cv {
+    display: inline-flex;
+    align-items: center;
     gap: 10px;
-    height: 56px;
+    height: 54px;
+    padding: 0 26px;
     border-radius: 14px;
     background: var(--accent);
     color: var(--on-accent);
     text-decoration: none;
     font-weight: 600;
+    transition: transform 0.2s var(--ease-out);
   }
-  .hero-cv:hover { filter: brightness(1.06); }
+  /* Effet propre au bouton : il s'enfonce légèrement au clic */
+  .hero-cv:active { transform: scale(0.97); }
 
-  /* --- Le panneau de droite --- */
-  .hero-visual {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 24px;
-    min-height: 520px;
-    padding: 40px;
+  .hero-contacts { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .hero-contacts a {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 1.5px solid var(--accent);
+    color: var(--ink);
+    transition: background-color 0.2s var(--ease-out), color 0.2s var(--ease-out);
+  }
+  /* Effet propre aux icônes : elles se remplissent d'orange */
+  .hero-contacts a:hover { background: var(--accent); color: var(--on-accent); }
+
+  /* --- Photo --- */
+  .hero-photo {
+    grid-area: photo;
+    margin: 0;
+    align-self: center;
+    aspect-ratio: 4 / 5;
+    border-radius: var(--radius-lg);
     background: var(--soft);
-    border: 1px solid var(--line);
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    /* Légère inclinaison : un tirage photo posé sur la table */
+    rotate: 2deg;
   }
-  .hero-title {
-    font-family: var(--font-display);
-    font-weight: 900;
-    font-size: clamp(40px, 5vw, 58px);
-    line-height: 1.02;
-    color: var(--accent);
-  }
-  .hero-illustration { width: 100%; max-height: 320px; }
-  .hero-tags { display: flex; flex-wrap: wrap; gap: 10px; }
-  .hero-tags span {
-    padding: 10px 16px;
-    border-radius: 999px;
-    font-size: 14px;
-    font-weight: 500;
-    background: var(--surface);
-  }
-  .hero-tags span:last-child { background: var(--ink); color: var(--surface); font-weight: 600; }
+  .hero-photo :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .hero-illustration { width: 80%; height: auto; }
 
-  @media (max-width: 640px) {
-    .hero-card, .hero-visual { padding: 28px 20px; }
-    .hero-visual { min-height: 0; }
+  /* --- Tablette et mobile : une seule colonne --- */
+  @media (max-width: 760px) {
+    .hero {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: "head" "body" "photo";
+      gap: 32px;
+      padding-top: 8px;
+    }
+    .hero-photo { width: min(100%, 300px); justify-self: center; rotate: 0deg; }
+    .hero-fleche { display: none; } /* pas la place à côté du nom sur petit écran */
   }
 </style>

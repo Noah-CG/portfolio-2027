@@ -3,13 +3,13 @@
 // depuis les pages de projet.
 const liens = [
   { href: "/#accueil", label: "Accueil" },
-  { href: "/#parcours", label: "Parcours" },
   { href: "/#projets", label: "Projets" },
+  { href: "/#parcours", label: "Parcours" },
   { href: "/#contact", label: "Contact" },
 ];
 ---
 <header class="header">
-  <!-- Signature : même contraste gras / italique fin que le nom du CV -->
+  {/* Signature : même contraste gras / italique fin que le nom du CV */}
   <a class="signature" href="/" aria-label="Noah Christophe Gallouin, retour à l’accueil">
     <span class="signature-bold">Noah</span>{" "}
     <span class="signature-thin">Gallouin</span>
@@ -20,12 +20,12 @@ const liens = [
   </nav>
 
   <button id="theme-toggle" class="theme-btn" type="button" aria-label="Passer en mode sombre">
-    <!-- Lune : visible en mode clair -->
+    {/* Lune : visible en mode clair */}
     <svg class="icon-moon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"
       fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
     </svg>
-    <!-- Soleil : visible en mode sombre -->
+    {/* Soleil : visible en mode sombre */}
     <svg class="icon-sun" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"
       fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <circle cx="12" cy="12" r="4" />
@@ -89,74 +89,46 @@ const liens = [
     align-items: center;
     gap: 16px;
     padding: 14px 0;
-    /* Mêmes points que le fond, fixés à l'écran : ils se fondent */
     background-color: var(--bg);
-    background-image: radial-gradient(var(--dot) 1px, transparent 1px);
-    background-size: 22px 22px;
-    background-attachment: fixed;
   }
 
-  /* --- Signature à gauche --- */
+  /* --- Signature à gauche : gras puis italique, comme sur le CV --- */
   .signature {
     justify-self: start;
-    font-size: 20px;
+    font-size: 24px;
     line-height: 1;
+    color: var(--titre);
     text-decoration: none;
-    letter-spacing: -0.01em;
   }
   .signature-bold { font-weight: 700; }
-  .signature-thin { font-weight: 300; font-style: italic; }
+  .signature-thin { font-style: italic; }
 
-  /* --- Menu : de simples liens texte, plus de pilule --- */
-  nav {
-    display: flex;
-    gap: 32px;
-  }
+  /* --- Menu : de simples liens texte --- */
+  nav { display: flex; gap: 32px; }
   nav a {
-    position: relative;
     padding: 10px 0; /* zone cliquable confortable sans fond visible */
-    text-decoration: none;
-    font-size: 15px;
-    font-weight: 500;
-    color: var(--muted);
-    transition: color 0.2s var(--ease-out);
+    font-size: 18px;
+    color: var(--ink);
+    text-decoration: 2px underline transparent;
+    text-underline-offset: 6px;
+    transition: text-decoration-color 0.2s var(--ease-out);
   }
   nav a:hover,
-  nav a[aria-current] { color: var(--ink); }
+  nav a[aria-current] { color: var(--titre); text-decoration-color: currentColor; }
 
-  /* Trait orange "dessiné à la main" sous le lien actif.
-     L'image SVG sert de pochoir (mask) : sa couleur n'a pas d'importance,
-     c'est background-color qui colore le trait → il suit le thème. */
-  nav a::after {
-    content: "";
-    position: absolute;
-    left: -4px;
-    right: -4px;
-    bottom: 2px;
-    height: 7px;
-    background-color: var(--accent);
-    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 8' preserveAspectRatio='none'%3E%3Cpath d='M2 5.5C20 2.5 38 6 55 3.8S85 2.4 98 4.6' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
-    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 8' preserveAspectRatio='none'%3E%3Cpath d='M2 5.5C20 2.5 38 6 55 3.8S85 2.4 98 4.6' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
-    /* Le trait "se dessine" de gauche à droite */
-    clip-path: inset(0 100% 0 0);
-    transition: clip-path 0.35s var(--ease-out);
-  }
-  nav a[aria-current]::after { clip-path: inset(0 0 0 0); }
-
-  /* --- Bouton thème --- */
+  /* --- Bouton thème : l'icône seule --- */
   .theme-btn {
     justify-self: end;
     display: grid;
     place-items: center;
     width: 44px;
     height: 44px;
-    border-radius: 50%;
-    border: 1px solid var(--line);
-    background: var(--surface);
-    color: var(--ink);
-    transition: border-color 0.2s var(--ease-out);
+    margin-right: -12px; /* l'icône s'aligne sur le bord de la page */
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--titre);
   }
-  .theme-btn:hover { border-color: var(--accent); }
 
   .icon-sun { display: none; }
   :global([data-theme="dark"]) .icon-sun { display: block; }
@@ -175,6 +147,6 @@ const liens = [
       justify-content: space-between;
       gap: 12px;
     }
-    nav a { font-size: 14px; }
+    nav a { font-size: 17px; }
   }
 </style>

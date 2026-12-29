@@ -1,0 +1,27 @@
+---
+// Un grand titre orange en Sergio Trendy, dessiné en SVG (voir scripts/tracer-titres.mjs).
+// Le SVG est décoratif : le vrai texte, juste à côté, est lu par les lecteurs
+// d'écran et par Google. La taille se règle avec font-size, comme un texte normal.
+import titres from "../data/titres.json";
+
+interface Props {
+  texte: keyof typeof titres;
+  class?: string;
+}
+const { texte, class: classe } = Astro.props;
+const t = titres[texte];
+const hauteur = t.haut + t.bas;
+---
+<span class:list={["trace", classe]}>
+  <span class="visually-hidden">{texte}</span>
+  <svg
+    aria-hidden="true"
+    viewBox={`${t.x} ${-t.haut} ${t.largeur} ${hauteur}`}
+    style={`width:${t.largeur / 1000}em`}
+  ><path d={t.d} /></svg>
+</span>
+
+<style>
+  .trace { display: block; position: relative; color: var(--accent); }
+  svg { display: block; max-width: 100%; height: auto; fill: currentColor; }
+</style>

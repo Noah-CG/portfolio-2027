@@ -1,57 +1,53 @@
 ---
 import type { Etape } from "../data/parcours";
+import { fr } from "../utils/typo";
 
 interface Props {
   etape: Etape;
 }
 const { etape } = Astro.props;
+
+// On isole la dernière année de la date ("Avril – Juin 2026" → "2026")
+// pour l'afficher en grand dans la marge, comme dans un livre.
+const annees = etape.date.match(/\d{4}/g);
+const annee = annees ? annees[annees.length - 1] : "";
 ---
 <li class="item">
-  <span class="item-badge" aria-hidden="true">{etape.initiales}</span>
+  <!-- Marge : l'année en grand, la date complète en petit -->
+  <div class="item-marge">
+    <span class="item-annee num" aria-hidden="true">{annee}</span>
+    <span class="item-date">{fr(etape.date)}</span>
+  </div>
+
   <div class="item-body">
-    <div class="item-head">
-      <div>
-        <h3 class="item-title">{etape.titre}</h3>
-        <p class="item-role">{etape.role}</p>
-      </div>
-      <div class="item-meta">
-        <p class="item-date">{etape.date}</p>
-        <p class="item-place">{etape.lieu}</p>
-      </div>
-    </div>
-    <p class="item-desc">{etape.desc}</p>
+    <h4 class="item-title">{fr(etape.titre)}</h4>
+    <p class="item-role">{fr(etape.role)} · {fr(etape.lieu)}</p>
+    <p class="item-desc">{fr(etape.desc)}</p>
   </div>
 </li>
 
 <style>
+  /* Deux colonnes : la date en marge, le contenu à droite */
   .item {
-    display: flex;
-    gap: 18px;
-    padding: 24px 4px;
-    border-bottom: 1px solid var(--line);
-  }
-  .item:last-child { border-bottom: 0; }
-  .item-badge {
-    flex: none;
     display: grid;
-    place-items: center;
-    width: 52px;
-    height: 52px;
-    border-radius: 50%;
-    border: 1.5px solid var(--accent);
-    font-size: 14px;
-    font-weight: 600;
+    grid-template-columns: 140px minmax(0, 1fr);
+    gap: 24px;
+    padding: 22px 0;
+    border-top: 1px solid var(--line);
   }
-  .item-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
-  .item-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 24px; }
-  .item-title { font-size: 18px; font-weight: 600; }
-  .item-role { font-size: 14px; font-style: italic; color: var(--muted); }
-  .item-meta { text-align: right; }
-  .item-date { font-size: 14px; font-weight: 600; color: var(--accent-text); }
-  .item-place { font-size: 14px; color: var(--muted); }
-  .item-desc { font-size: 15px; line-height: 1.6; color: var(--muted); }
+  .item-marge { display: flex; flex-direction: column; gap: 4px; }
+  .item-annee { font-size: 30px; }
+  .item-date { font-size: 13px; color: var(--muted); }
 
+  .item-body { display: flex; flex-direction: column; gap: 6px; }
+  .item-title { font-size: 18px; font-weight: 600; line-height: 1.3; }
+  .item-role { font-size: 14px; font-style: italic; color: var(--muted); }
+  .item-desc { font-size: 15px; line-height: 1.6; color: var(--muted); margin-top: 4px; max-width: 60ch; }
+
+  /* Petit écran : l'année passe au-dessus, sur une ligne avec la date */
   @media (max-width: 560px) {
-    .item-meta { text-align: left; }
+    .item { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .item-marge { flex-direction: row; align-items: baseline; gap: 12px; }
+    .item-annee { font-size: 24px; }
   }
 </style>

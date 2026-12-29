@@ -1,127 +1,81 @@
 ---
 import ParcoursItem from "./ParcoursItem.astro";
 import { experiences, formations, langues } from "../data/parcours";
+import { fr } from "../utils/typo";
 ---
-<section id="parcours" class="card parcours">
-  <!-- Colonne de gauche -->
+<!-- Parcours garde une carte : c'est la section la plus longue à lire,
+     le fond uni repose les yeux. C'est la seule grande carte blanche du site. -->
+<section id="parcours" class="card parcours" aria-labelledby="parcours-titre">
+  <!-- Colonne de gauche : reste visible pendant qu'on lit la frise (sticky) -->
   <div class="parcours-intro">
-    <div class="section-head">
-      <p class="eyebrow">Parcours</p>
-      <h2 class="section-title">Expérience &amp; formation</h2>
-      <p class="parcours-text">
-        Étudiant en 3ᵉ année de BUT MMI en septembre, j’allie expertise technique et créativité
-        visuelle. Maîtrisant le développement web (fullstack) et la production audiovisuelle, je
-        recherche un stage pour mettre ma polyvalence au service de vos projets digitaux.
-      </p>
-    </div>
+    <h2 id="parcours-titre" class="section-title">Expérience &amp; formation</h2>
+    <p class="parcours-text">
+      Étudiant en 3ᵉ&nbsp;année de BUT MMI en septembre, j’allie expertise technique et créativité
+      visuelle. Maîtrisant le développement web (fullstack) et la production audiovisuelle, je
+      recherche un stage pour mettre ma polyvalence au service de vos projets digitaux.
+    </p>
 
-    <div class="stats">
-      <div class="stat">
-        <span class="stat-number">3</span>
-        <span class="stat-label">expériences pro</span>
-      </div>
-      <div class="stat">
-        <span class="stat-number">8</span>
-        <span class="stat-label">projets réalisés</span>
-      </div>
-    </div>
-
+    <!-- Langues : une simple liste en texte, plus de pilules -->
     <div class="langues">
       <h3 class="langues-title">Langues</h3>
       <ul class="langues-list">
-        {langues.map((l) => <li class="pill">{l}</li>)}
+        {langues.map((l) => <li>{fr(l)}</li>)}
       </ul>
     </div>
   </div>
 
-  <!-- Colonne de droite : onglets -->
-  <div class="parcours-tabs">
-    <div class="segmented" role="tablist" aria-label="Type de parcours">
-      <button type="button" role="tab" id="tab-work" aria-controls="panel-work" aria-selected="true">
-        Expériences
-      </button>
-      <button type="button" role="tab" id="tab-edu" aria-controls="panel-edu" aria-selected="false" tabindex="-1">
-        Formation
-      </button>
+  <!-- Colonne de droite : tout est visible, plus d'onglets à cliquer -->
+  <div class="parcours-frise">
+    <div class="groupe">
+      <h3 class="groupe-title">Expériences</h3>
+      <ul class="parcours-list">
+        {experiences.map((e) => <ParcoursItem etape={e} />)}
+      </ul>
     </div>
 
-    <ul id="panel-work" role="tabpanel" aria-labelledby="tab-work" class="parcours-list">
-      {experiences.map((e) => <ParcoursItem etape={e} />)}
-    </ul>
-    <ul id="panel-edu" role="tabpanel" aria-labelledby="tab-edu" class="parcours-list" hidden>
-      {formations.map((f) => <ParcoursItem etape={f} />)}
-    </ul>
+    <div class="groupe">
+      <h3 class="groupe-title">Formation</h3>
+      <ul class="parcours-list">
+        {formations.map((f) => <ParcoursItem etape={f} />)}
+      </ul>
+    </div>
   </div>
 </section>
 
-<script>
-  // Onglets accessibles : clic, et flèches gauche / droite au clavier
-  const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.parcours [role="tab"]'));
-
-  function select(tab: HTMLButtonElement) {
-    tabs.forEach((t) => {
-      const active = t === tab;
-      t.setAttribute("aria-selected", String(active));
-      t.tabIndex = active ? 0 : -1;
-      const panel = document.getElementById(t.getAttribute("aria-controls") ?? "");
-      if (panel) panel.hidden = !active;
-    });
-  }
-
-  tabs.forEach((tab, i) => {
-    tab.addEventListener("click", () => select(tab));
-    tab.addEventListener("keydown", (e) => {
-      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
-      const next = tabs[(i + (e.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length];
-      select(next);
-      next.focus();
-    });
-  });
-</script>
-
 <style>
   .parcours {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    gap: 48px 64px;
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr);
+    gap: 48px 72px;
+    align-items: start;
   }
+
   .parcours-intro {
-    flex: 1 1 300px;
-    min-width: 0;
+    position: sticky; /* l'intro suit le défilement à côté de la frise */
+    top: 110px;
     display: flex;
     flex-direction: column;
-    gap: 32px;
+    gap: 24px;
   }
   .parcours-text { font-size: 16px; line-height: 1.7; color: var(--muted); }
 
-  .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-  .stat {
-    display: flex;
-    flex-direction: column;
-    padding: 22px;
-    border-radius: var(--radius-md);
-    background: var(--soft);
-  }
-  .stat-number {
+  .langues { display: flex; flex-direction: column; gap: 8px; }
+  .langues-title { font-size: 15px; font-weight: 600; }
+  .langues-list { margin: 0; padding: 0; list-style: none; font-size: 15px; color: var(--muted); }
+  .langues-list li { padding: 2px 0; }
+
+  .parcours-frise { display: flex; flex-direction: column; gap: 48px; }
+  .groupe-title {
     font-family: var(--font-display);
     font-weight: 900;
-    font-size: 52px;
-    line-height: 1;
-    color: var(--accent);
-  }
-  .stat-label { font-size: 15px; font-weight: 500; }
-
-  .langues { display: flex; flex-direction: column; gap: 12px; }
-  .langues-title { font-size: 15px; font-weight: 600; }
-  .langues-list { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
-
-  .parcours-tabs {
-    flex: 999 1 520px;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
+    font-size: 26px;
+    color: var(--accent-text);
+    margin-bottom: 8px;
   }
   .parcours-list { margin: 0; padding: 0; list-style: none; }
+
+  @media (max-width: 860px) {
+    .parcours { grid-template-columns: minmax(0, 1fr); }
+    .parcours-intro { position: static; }
+  }
 </style>

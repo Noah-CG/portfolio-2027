@@ -3,7 +3,6 @@
 :root {
   color-scheme: light; /* barres de défilement et champs en clair */
   --bg: #FFFFFF;
-  --surface: #FFFFFF;
   --ink: #1D1D22;         /* texte courant, presque noir */
   --muted: #55586A;       /* texte secondaire */
   --titre: #414770;       /* titres, métier, icônes, liens */
@@ -11,16 +10,11 @@
   --on-titre: #FFFFFF;    /* texte posé sur un fond --titre */
   --line: #DCDDE6;
   --accent: #F46036;      /* GRANDS TITRES SEULEMENT : 3,2:1 sur blanc */
-  --accent-text: var(--titre); /* petit texte : jamais en orange */
   --on-accent: #1D1D22;
-  --soft: #FDEBE3;
   --dot: #D9DBE3;         /* les points du fond, comme sur le CV */
 
-  --radius-lg: 0;
-  --radius-md: 0;
   --radius-sm: 3px;
   --font-body: var(--font-author), system-ui, sans-serif;
-  --font-display: var(--font-body);
 
   /* Courbe "qui freine en arrivant" : utilisée par les rares transitions */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -31,14 +25,12 @@
 [data-theme="dark"] {
   color-scheme: dark;
   --bg: #14172B;
-  --surface: #14172B;
   --ink: #ECEDF5;
   --muted: #AEB2CB;
   --titre: #BCC2EC;
   --on-titre: #14172B;
   --line: #343955;
   --on-accent: #14172B;
-  --soft: #242948;
   --dot: #2B3048;
 }
 
@@ -72,21 +64,8 @@ a { color: inherit; text-underline-offset: 0.2em; }
 
 /* ===== Classes utilitaires ===== */
 .container { max-width: 1320px; margin: 0 auto; padding: 24px 40px; display: flex; flex-direction: column; gap: 32px; }
-/* Plus de cartes : ne sert plus qu'aux sections pas encore refaites */
-.card { padding: 0; }
 /* Titres de section : Author semi-gras, bleu, comme sur le CV */
 .section-title { font-size: clamp(32px, 3.2vw, 44px); font-weight: 600; line-height: 1.1; color: var(--titre); }
-/* accent-text plutôt qu'accent : l'orange vif n'est pas assez contrasté sur fond clair */
-.display { font-family: var(--font-display); font-weight: 900; color: var(--accent-text); }
-
-/* Pilule : réservée aux tags de projets, nulle part ailleurs */
-.pill {
-  display: inline-flex; align-items: center;
-  padding: 4px 12px; border-radius: 999px;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  font-size: 13px; font-weight: 500;
-}
 
 /* Vague orange "dessinée à la main" sous un lien : au survol, au clavier et
    sur la page en cours. L'image SVG sert de pochoir (mask) : c'est
@@ -129,8 +108,8 @@ button:is(:hover, :focus-visible, [aria-pressed="true"]) > .vague::after { clip-
 
 /* ===== Accessibilité ===== */
 /* Contour visible quand on navigue au clavier (Tab).
-   accent-text : assez contrasté (≥ 3:1) sur le fond, dans les deux thèmes */
-:focus-visible { outline: 3px solid var(--accent-text); outline-offset: 3px; }
+   --titre : assez contrasté (≥ 3:1) sur le fond, dans les deux thèmes */
+:focus-visible { outline: 3px solid var(--titre); outline-offset: 3px; }
 main:focus { outline: none; }
 /* Les ancres ne passent pas sous le header collant */
 section[id], footer[id] { scroll-margin-top: 110px; }
@@ -154,7 +133,6 @@ section[id], footer[id] { scroll-margin-top: 110px; }
 /* ===== Sections ===== */
 /* Plus d'espace entre les sections : sans cartes, c'est le vide qui sépare */
 main { display: flex; flex-direction: column; gap: 176px; padding-top: 32px; }
-.section-head { display: flex; flex-direction: column; gap: 16px; }
 
 @media (max-width: 640px) {
   main { gap: 112px; padding-top: 8px; }

@@ -6,64 +6,108 @@ import { fr } from "../../utils/typo";
 
 // Astro crée une page par fichier .md de src/content/projets/
 export async function getStaticPaths() {
-  const projets = await getCollection("projets");
-  return projets.map((projet) => ({
+  const projets = (await getCollection("projets")).sort(
+    (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+  );
+  return projets.map((projet, i) => ({
     params: { id: projet.id },
-    props: { projet },
+    // Le suivant est le projet juste avant dans le temps ; le dernier renvoie au premier
+    props: { projet, suivant: projets[(i + 1) % projets.length] },
   }));
 }
 
-const { projet } = Astro.props;
+const { projet, suivant } = Astro.props;
 const { titre, description, tags, date, periode, image } = projet.data;
 const { Content } = await render(projet);
 // Si le projet a une période, on l'affiche ; sinon on affiche le mois et l'année
-const dateLisible = periode ?? date.toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
+const quand = periode ?? date.toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
 ---
 <Base pageTitle={`${titre} — Noah Gallouin`} description={description}>
-  <article class="card projet">
-    <a class="retour" href="/#projets"><span aria-hidden="true">←</span> Retour aux projets</a>
-
-    <header class="projet-head">
-      <!-- La date en simple texte : plus d'étiquette orange en majuscules -->
-      <p class="projet-date">{periode ? dateLisible : <time datetime={date.toISOString().slice(0, 7)}>{dateLisible}</time>}</p>
-      <h1 class="projet-title">{fr(titre)}</h1>
-      <p class="projet-desc">{fr(description)}</p>
-      <ul class="projet-tags">
-        {tags.map((t) => <li class="pill">{t}</li>)}
-      </ul>
+  <article class="fiche">
+    <header>
+      <h1 class="titre">{fr(titre)}</h1>
+      {/* Comme sur le CV : les infos séparées par des « / » */}
+      <p class="infos">{fr([...tags, quand].join(" / "))}</p>
+      <p class="desc">{fr(description)}</p>
     </header>
 
-    {image && <Image src={image} alt="" class="projet-cover" widths={[800, 1400]} sizes="(max-width: 900px) 100vw, 1060px" />}
+    {image && <Image src={image} alt="" class="couverture" widths={[400, 800, 1200, 1600]} sizes="(max-width: 1100px) 100vw, 1080px" loading="eager" />}
 
     <div class="prose">
       <Content />
     </div>
+
+    <nav class="suite" aria-label="Autres projets">
+      <a href={`/projets/${suivant.id}`}>
+        <span class="suite-label">Projet suivant</span>
+        <span class="suite-titre"><span class="vague">{fr(suivant.data.titre)}</span></span>
+      </a>
+      <a class="suite-tous" href="/projets"><span class="vague">Tous mes projets</span></a>
+    </nav>
   </article>
 </Base>
 
 <style>
-  .projet { display: flex; flex-direction: column; gap: 32px; }
-  .retour { align-self: flex-start; font-weight: 600; color: var(--accent-text); text-decoration: none; }
-  .retour:hover { text-decoration: underline; }
-  .projet-head { display: flex; flex-direction: column; gap: 14px; max-width: 760px; }
-  .projet-title {
-    font-family: var(--font-display);
-    font-weight: 900;
-    font-size: clamp(40px, 6vw, 64px);
-    line-height: 1.02;
-    color: var(--accent-text); /* contraste suffisant sur fond blanc */
-  }
-  .projet-date { font-size: 15px; color: var(--muted); }
-  .projet-date::first-letter { text-transform: uppercase; } /* « juin 2026 » → « Juin 2026 » */
-  .projet-desc { font-size: 18px; line-height: 1.6; color: var(--muted); }
-  .projet-tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
-  .projet-cover { width: 100%; border-radius: var(--radius-md); }
+  .fiche { padding-top: 32px; }
 
-  /* Mise en forme du texte écrit en Markdown */
-  .prose { max-width: 720px; font-size: 17px; line-height: 1.75; color: var(--muted); }
-  .prose :global(h2) { margin: 40px 0 12px; font-size: 26px; color: var(--ink); }
-  .prose :global(h2:first-child) { margin-top: 0; }
-  .prose :global(p) { margin: 0 0 16px; }
-  .prose :global(img) { border-radius: var(--radius-md); margin: 24px 0; }
-  .prose :global(a) { color: var(--accent-text); }
+  .titre {
+    font-size: clamp(42px, 7vw, 92px);
+    font-weight: 700;
+    line-height: 1;
+    color: var(--titre);
+    overflow-wrap: break-word;
+  }
+  .infos { margin-top: 24px; font-size: 20px; }
+  .desc { margin-top: 32px; max-width: 30em; font-size: clamp(21px, 2.2vw, 27px); line-height: 1.4; }
+
+  .couverture {
+    width: min(100%, 1080px);
+    margin-top: 72px;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+  }
+
+  /* --- Le texte écrit en Markdown ---
+     Deux colonnes comme le CV : les titres à gauche, le texte à droite. */
+  .prose {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    column-gap: 64px;
+    align-items: baseline;
+    margin-top: 40px;
+    font-size: 20px;
+    line-height: 1.6;
+  }
+  .prose :global(> *) { grid-column: 2; margin: 24px 0 0; max-width: 34em; }
+  .prose :global(> h2) { grid-column: 1; font-size: 32px; font-weight: 600; line-height: 1.15; color: var(--titre); }
+  .prose :global(> h2), .prose :global(> h2 + *) { margin-top: 80px; }
+  .prose :global(> p:has(img)) { max-width: none; margin: 40px 0 16px; }
+  .prose :global(img) { width: 100%; border: 1px solid var(--line); border-radius: 16px; }
+  .prose :global(ul) { padding-left: 1.2em; }
+  .prose :global(li + li) { margin-top: 10px; }
+  .prose :global(a) { color: var(--titre); font-weight: 600; }
+
+  /* --- En bas : le projet suivant --- */
+  .suite {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 32px 48px;
+    margin-top: 144px;
+  }
+  .suite a { color: var(--titre); text-decoration: none; }
+  .suite-label { display: block; color: var(--muted); }
+  .suite-titre { font-size: clamp(32px, 4.4vw, 56px); font-weight: 600; line-height: 1.15; }
+  .suite-tous { padding: 8px 0; font-size: 21px; font-weight: 700; font-style: italic; }
+
+  @media (max-width: 760px) {
+    .fiche { padding-top: 20px; }
+    .couverture { margin-top: 48px; border-radius: 16px; }
+    .prose { grid-template-columns: minmax(0, 1fr); margin-top: 0; font-size: 18px; }
+    .prose :global(> *) { grid-column: 1; }
+    .prose :global(> h2) { margin-top: 56px; font-size: 28px; }
+    .prose :global(> h2 + *) { margin-top: 16px; }
+    .suite { margin-top: 96px; }
+  }
 </style>
